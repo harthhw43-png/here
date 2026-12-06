@@ -71,6 +71,12 @@ signal weapon_changed(weapon_id: String)
 signal player_damaged(amount: int, hp_left: int)
 signal player_healed(amount: int, hp_left: int)
 
+# ---------------------------------------------------------------- عدسات اللغز والنهايات
+signal milk_settled()
+signal well_echo()
+signal ending_choice_offered(endings: Array)
+signal ending_chosen(ending_id: String)
+
 # ---------------------------------------------------------------- الواجهة
 signal ui_mode_requested(mode: String) # farm | depths | journal | menu | cutscene
 signal notification(title: String, body: String, kind: String)

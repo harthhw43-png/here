@@ -11,6 +11,7 @@ const Hud := preload("res://src/ui/hud.gd")
 const DialogueBox := preload("res://src/ui/dialogue_box.gd")
 const Journal := preload("res://src/ui/journal.gd")
 const ShopBox := preload("res://src/ui/shop_box.gd")
+const EndingOverlay := preload("res://src/ui/ending_overlay.gd")
 const ShopCounter := preload("res://src/actors/shop_counter.gd")
 const RadioActor := preload("res://src/actors/radio_actor.gd")
 const Bed := preload("res://src/actors/bed.gd")
@@ -159,6 +160,7 @@ func _build_ui() -> void:
 	add_child(DialogueBox.new())
 	add_child(Journal.new())
 	add_child(ShopBox.new())
+	add_child(EndingOverlay.new())
 
 func _boot_intro() -> void:
 	TimeSystem.start_day()

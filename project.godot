@@ -29,6 +29,7 @@ CipherSystem="*res://src/autoload/cipher_system.gd"
 DialogueSystem="*res://src/autoload/dialogue_system.gd"
 QuestSystem="*res://src/autoload/quest_system.gd"
 DepthsManager="*res://src/autoload/depths_manager.gd"
+EndingsSystem="*res://src/autoload/endings_system.gd"
 AudioManager="*res://src/autoload/audio_manager.gd"
 UIManager="*res://src/autoload/ui_manager.gd"
 

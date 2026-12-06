@@ -108,8 +108,8 @@ func night_ring(bell_id: int) -> void:
 		night_active = false
 		night_mode = false
 		if ok:
-			var symbol_id := "moon_" + str(GameState.day_in_season())
-			CipherSystem.decode_fragment(symbol_id, "hunt_night")
+			# نجاح النمط الصوتي: يكشف ويفرغ الهلال الثالث في آن
+			CipherSystem.route_event("night_hunt_success")
 
 func to_save() -> Dictionary:
 	return {"current_zone": current_zone}

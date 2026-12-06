@@ -129,19 +129,22 @@ func breed(a_id: String, b_id: String) -> String:
 	EventBus.animal_bred.emit(a_id, b_id, child_id)
 	return child_id
 
-## فحص بيض الدجاج الحامل لرمز — من "شجرة الحيوان" لاحقاً
+## فحص بيض الدجاج الحامل لرمز — عدسة الحظيرة: فحص = اكتشاف وفك معاً
 func inspect_egg(animal_id: String) -> void:
 	var a: Dictionary = animals.get(animal_id, {})
 	if a.is_empty():
 		return
 	if a.get("moon_symbol", "") != "" and int(a.get("symbol_remaining", 0)) > 0:
-		CipherSystem.discover_symbol(a["moon_symbol"], "herd")
 		EventBus.item_inspected.emit("egg_" + a["moon_symbol"])
+		CipherSystem.route_event("egg_inspect_moon")
 	else:
 		EventBus.item_inspected.emit("egg_common")
 
 ## نهاية اليوم
 func end_of_day() -> void:
+	# عدسة اللبن: حليب هادئ يستقر — الطبقات ترسم قوساً
+	if ProgressionSystem.is_unlocked("herd", "herd_cream") and InventorySystem.has_item("milk_common"):
+		EventBus.milk_settled.emit()
 	for id in animals:
 		var a: Dictionary = animals[id]
 		var species_data: Dictionary = DataDB.get_record("animals", a["species"])

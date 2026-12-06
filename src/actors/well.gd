@@ -43,16 +43,9 @@ func interact_with(_player: Node) -> void:
 		UIManager.push_notification("ملأت دلو", "ماء البئر — بارد وثقيل.", "good")
 	else:
 		UIManager.push_notification("البئر", "تحتاج دلوًا فارغًا. اسوق به من القرية.", "info")
-	# الرمز السابع: صدى البئر — عدسة "well"
+	# عدسة البئر: صدى من القاع حين يكون السجل جاهزاً في الفصل 2+
 	if GameState.flag("well_echo_ready"):
-		CipherSystem.decode_fragment(_next_well_symbol(), "well")
-
-func _next_well_symbol() -> String:
-	for sid in DataDB.ids("moon_symbols"):
-		var rec: Dictionary = DataDB.get_record("moon_symbols", sid)
-		if rec.get("lens", "") == "well" and CipherSystem.is_discovered(sid) and not CipherSystem.is_decoded(sid):
-			return sid
-	return ""
+		EventBus.well_echo.emit()
 
 func _start_depths() -> void:
 	if DepthsManager.start_run():

@@ -19,6 +19,7 @@ func _ready() -> void:
 	_test_depths()
 	_test_shop()
 	_test_story_flow()
+	_test_full_cipher_chain()
 	_test_save_load()
 	print("=== النتيجة: %d فحص، %d فشل ===" % [checks, failures.size()])
 	for f in failures:
@@ -216,17 +217,115 @@ func _test_story_flow() -> void:
 	check(GameState.flag("well_echo_ready"), "صدى البئر جاهز في الفصل 2")
 	check(QuestSystem.is_active("q_well_records"), "مهمة سجل البئر بدأت")
 
-	# 3) الراديو: قطعة → إصلاح → الهلال الخامس
+	# 3) الراديو: قطعة → إصلاح → الهلال الخامس (عبر توجيه الأحداث تلقائياً)
 	InventorySystem.add_item("old_radio_part", 1)
 	ProgressionSystem.add_xp("craft", 300.0)
 	ProgressionSystem.unlock("craft", "craft_knife")
 	ProgressionSystem.unlock("craft", "craft_radio")
 	check(QuestSystem.is_completed("q_radio_part") or not QuestSystem.is_active("q_radio_part"), "مهمة الراديو لم تعد معلقة")
-	# محاكاة تفاعل الراديو (منطقه مباشر)
 	GameState.set_flag("radio_active", true)
-	CipherSystem.discover_symbol("moon_5", "radio")
-	CipherSystem.decode_fragment("moon_5", "radio")
-	check(CipherSystem.is_decoded("moon_5"), "الهلال الخامس فُكّ عبر عدسة الإذاعة")
+	check(CipherSystem.is_decoded("moon_5"), "الهلال الخامس فُكّ تلقائياً عبر علم الراديو")
+
+## ---------------------------------------------------------------- سلسلة التسعة كاملة
+func _test_full_cipher_chain() -> void:
+	print("-- سلسلة الرموز التسعة حتى النهاية")
+	# تجهيز: فصل 3، خبرة وفرة في الشجرات
+	GameState.chapter = 3
+	for tree_id in ["farm", "herd", "hunt", "depths", "craft"]:
+		ProgressionSystem.add_xp(tree_id, 500.0)
+	ProgressionSystem.unlock("farm", "farm_soil_till")
+	ProgressionSystem.unlock("farm", "farm_water_can")
+	ProgressionSystem.unlock("farm", "farm_fertilizer")
+	ProgressionSystem.unlock("farm", "farm_rotation")
+	ProgressionSystem.unlock("herd", "herd_feed")
+	ProgressionSystem.unlock("herd", "herd_inspect")
+	ProgressionSystem.unlock("herd", "herd_breeding")
+	ProgressionSystem.unlock("herd", "herd_cream")
+	ProgressionSystem.unlock("hunt", "hunt_rod")
+	ProgressionSystem.unlock("hunt", "hunt_tension")
+	ProgressionSystem.unlock("hunt", "hunt_night_bells")
+	ProgressionSystem.unlock("depths", "depths_entry")
+	ProgressionSystem.unlock("depths", "depths_loot_secure")
+	ProgressionSystem.unlock("depths", "depths_bones")
+	ProgressionSystem.unlock("craft", "craft_knife")
+	InventorySystem.add_item("rope_coil", 3)
+	InventorySystem.add_item("depth_bone", 1)
+	ProgressionSystem.unlock("craft", "craft_deep_rope")
+	ProgressionSystem.unlock("craft", "craft_radio")
+
+	# الهلال 1: بيضة الدجاج القمرية
+	var lunar_chicken := AnimalSystem.spawn_animal("chicken", {"lunar_lineage": 1})
+	AnimalSystem.animals[lunar_chicken]["moon_symbol"] = "moon_1"
+	AnimalSystem.animals[lunar_chicken]["symbol_remaining"] = 1
+	AnimalSystem.animals[lunar_chicken]["product_ready"] = true
+	AnimalSystem.collect_product(lunar_chicken)
+	AnimalSystem.inspect_egg(lunar_chicken)
+	check(CipherSystem.is_decoded("moon_1"), "① الحظيرة: بيضة مفحوصة = مفكوك")
+
+	# الهلال 2: زرع جذر القمر ثم حصاده (عدسة التربة) — موسمه البنور/الحصيد
+	GameState.season = "البنور"
+	InventorySystem.add_item("seed_moonroot", 2)
+	var mc := Vector2i(20, 20)
+	FarmSystem.plots[mc] = {"soil": FarmSystem.SOIL_TILLED, "crop_id": "", "days_watered": 0, "moist_days": 0}
+	FarmSystem.plant(mc, "moonroot", "seed_moonroot")
+	check(CipherSystem.is_discovered("moon_2"), "② التربة: الزرع اكتشف")
+	for i in range(7):
+		FarmSystem.water(mc)
+		FarmSystem.end_of_day()
+	FarmSystem.harvest(mc)
+	check(CipherSystem.is_decoded("moon_2"), "② التربة: الحصاد فكّ")
+
+	# الهلال 3: نجاح صيد ليلي
+	HuntSystem.start_night_hunt()
+	for bell in HuntSystem.night_pattern:
+		HuntSystem.night_ring(int(bell))
+	check(CipherSystem.is_decoded("moon_3"), "③ الأجراس: نمط صحيح = مفكوك")
+
+	# الهلال 4: عظم ثم بلورة (عدسة العمق)
+	InventorySystem.add_item("depth_bone", 1)
+	check(CipherSystem.is_discovered("moon_4"), "④ العمق: العظم اكتشف")
+	InventorySystem.add_item("depth_crystal", 1)
+	check(CipherSystem.is_decoded("moon_4"), "④ العمق: البلورة فكّت")
+
+	# الهلال 6: غرابة البئر ليلأ ثم الصدى
+	GameState.noticed_anomaly("well_night_sound")
+	check(CipherSystem.is_discovered("moon_6"), "⑥ البئر: الغرابة اكتشفت")
+	EventBus.well_echo.emit()
+	check(CipherSystem.is_decoded("moon_6"), "⑥ البئر: الصدى فكّ")
+
+	# الهلال 7: حليب ثم استقراره نهاية اليوم
+	InventorySystem.add_item("milk_common", 1)
+	check(CipherSystem.is_discovered("moon_7"), "⑦ اللبن: الجمع اكتشف")
+	AnimalSystem.end_of_day()
+	check(CipherSystem.is_decoded("moon_7"), "⑦ اللبن: الاستقرار فكّ")
+
+	# الهلال 8: الدوّاب ثم الغسق
+	ProgressionSystem.unlock("farm", "farm_weather_vane")
+	check(CipherSystem.is_discovered("moon_8"), "⑧ السحاب: الدوّاب اكتشف")
+	EventBus.phase_changed.emit("dusk")
+	check(CipherSystem.is_decoded("moon_8"), "⑧ السحاب: الغسق فكّ")
+
+	# الفصل 4: مهمة المزارع السادس → الاختيار الأخير
+	GameState.set_flag("chapter_3", true)
+	GameState.chapter = 3
+	QuestSystem.start_quest("q_sixth_farmer")
+	EventBus.depth_floor_reached.emit(9)
+	EventBus.lore_page_found.emit("page_farmer_6")
+	check(QuestSystem.is_completed("q_sixth_farmer"), "مهمة المزارع السادس اكتملت بالأحداث")
+	check(GameState.chapter >= 4, "الفصل الرابع بدأ")
+
+	# الهلال 9: المنجل القمري — يكتشف ويفرغ في آن، ثم النهاية
+	InventorySystem.add_item("depth_crystal", 3)
+	InventorySystem.add_item("moonroot", 2)
+	ProgressionSystem.unlock("craft", "craft_moon_scythe")
+	check(CipherSystem.is_decoded("moon_9"), "⑨ القمر: المنجل اكتشف وفكّ")
+	check(CipherSystem.decoded_count() == 9, "التسعة اكتملت (%d/9)" % CipherSystem.decoded_count())
+	check(GameState.flag("cipher_complete"), "علم اكتمال اللغز مضبوط")
+	check(GameState.chapter >= 5, "الفصل الخامس: لحظة الاختيار")
+	check(GameState.ending_id == "", "لم تُختن النهاية بعد")
+	EndingsSystem.choose_ending("ending_fields")
+	check(GameState.ending_id == "ending_fields", "النهاية سُجّلت: الحقول")
+	check(GameState.flag("game_finished"), "اللعبة اكتملت")
 
 func QustSystem_noop() -> void:
 	pass

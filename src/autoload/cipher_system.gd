@@ -28,6 +28,30 @@ func _ready() -> void:
 			"discovered": false, "decoded": false,
 			"discovered_by": "", "decoded_by": "",
 		}
+	_connect_event_routing()
+
+## الحبكة التنفيذية للغز: كل رمز له discover_via وdecode_via في البيانات.
+## الأحداث تأتي من أنظمة اللعب الحقيقية — لا يوجد فك يدوي بلا فعل لعب.
+func _connect_event_routing() -> void:
+	EventBus.item_gained.connect(func(item_id, _a): _route_event("item_gained:" + item_id))
+	EventBus.crop_planted.connect(func(_c, crop_id): _route_event("crop_planted:" + crop_id))
+	EventBus.crop_harvested.connect(func(_c, crop_id, _y): _route_event("crop_harvested:" + crop_id))
+	EventBus.node_unlocked.connect(func(_t, node_id): _route_event("node_unlocked:" + node_id))
+	EventBus.story_flag_set.connect(func(flag, _v): _route_event("flag:" + flag))
+	EventBus.phase_changed.connect(func(phase): _route_event("phase:" + phase))
+	EventBus.milk_settled.connect(func(): _route_event("milk_settled"))
+	EventBus.well_echo.connect(func(): _route_event("well_echo"))
+
+func route_event(event_key: String) -> void:
+	for symbol_id in symbols:
+		var rec: Dictionary = DataDB.get_record("moon_symbols", symbol_id)
+		if rec.get("discover_via", "") == event_key and not symbols[symbol_id]["discovered"]:
+			discover_symbol(symbol_id, "event")
+		if rec.get("decode_via", "") == event_key and symbols[symbol_id]["discovered"] and not symbols[symbol_id]["decoded"]:
+			decode_fragment(symbol_id, _correct_lens(symbol_id))
+
+func _route_event(event_key: String) -> void:
+	route_event(event_key)
 
 ## اكتشاف رمز (أول رؤية للنقش) — عبر أي نظام
 func discover_symbol(symbol_id: String, source_system: String) -> void:
