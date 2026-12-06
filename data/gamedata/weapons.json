@@ -1,0 +1,33 @@
+{
+	"scythe_basic": {
+		"name_ar": "منجل بسيط", "dmg": 5, "speed": 1.0,
+		"desc_ar": "سلاحك الأول. أصلُه مزرعتك.",
+		"upgrades": ["u1_sharpen", "u2_balance", "u3_lunar_tip"]
+	},
+	"hammer_farm": {
+		"name_ar": "مطرقة فلاحية", "dmg": 9, "speed": 0.6,
+		"desc_ar": "بطيئة لكنها تكسر ما يقف أمامها.",
+		"upgrades": ["u1_weight", "u2_iron_head"]
+	},
+	"seed_sling": {
+		"name_ar": "مقلاع البذور", "dmg": 4, "speed": 1.6,
+		"desc_ar": "رمي بذور لُفت. لا تمزح — اللُفت الصلب مؤلم.",
+		"upgrades": ["u1_pouch", "u2_moonroot_ammo"]
+	},
+	"net_modded": {
+		"name_ar": "شبكة صيد معدّلة", "dmg": 6, "speed": 1.2,
+		"desc_ar": "تعطّل الحركة وتشد الأعداء إليك.",
+		"upgrades": ["u1_hooks", "u2_deep_fiber"]
+	},
+	"bone_spear": {
+		"name_ar": "رمح من عظم", "dmg": 12, "speed": 0.8,
+		"desc_ar": "عظم عميق. طويل جداً. ليس عظمة دجاج.",
+		"upgrades": ["u1_point", "u2_twin_tip"]
+	},
+	"moon_scythe": {
+		"name_ar": "المنجل القمري", "dmg": 20, "speed": 1.1,
+		"desc_ar": "سلاح القصة النهائي — وعدسة القمر التاسع.",
+		"upgrades": ["u1_phase_edge"],
+		"story_locked": true
+	}
+}

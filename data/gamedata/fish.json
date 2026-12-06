@@ -1,0 +1,23 @@
+{
+	"river_common": {
+		"name_ar": "سمك النهر", "item_id": "fish_river", "zones": ["river_village"],
+		"seasons": ["الحرث", "البنور", "الحصيد", "السكون"], "phases": ["day", "dusk"],
+		"hp": 3, "fight_seconds": 6, "rarity": 1, "weight": 20
+	},
+	"river_dusk_eel": {
+		"name_ar": "ثعبان الغسق", "item_id": "fish_river", "zones": ["river_village"],
+		"seasons": ["البنور", "الحصيد"], "phases": ["dusk", "night"],
+		"hp": 5, "fight_seconds": 9, "rarity": 2, "weight": 8
+	},
+	"marsh_bass": {
+		"name_ar": "قاروص المستنقع", "item_id": "fish_river", "zones": ["marsh_salt"],
+		"seasons": ["البنور", "الحصيد"], "phases": ["day"],
+		"hp": 6, "fight_seconds": 10, "rarity": 2, "weight": 10
+	},
+	"moon_fish": {
+		"name_ar": "سمك القمر", "item_id": "fish_moon", "zones": ["river_village", "marsh_salt"],
+		"seasons": ["الحصيد", "السكون"], "phases": ["night"],
+		"hp": 8, "fight_seconds": 12, "rarity": 4, "weight": 3,
+		"cipher_note": "يُصاد فقط أثناء مطابقة نمط الأجراس الصحيح"
+	}
+}

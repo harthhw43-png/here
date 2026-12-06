@@ -1,0 +1,124 @@
+extends CharacterBody2D
+## اللاعب — حركة، تفاعل، استخدام أدوات.
+## الإيقاع: كل أداة تستهلك طاقة. الطاقة هي العقبة اليومية الأولى.
+
+const SPEED := 220.0
+const TOOL_ENERGY := 2.0
+
+var facing: Vector2 = Vector2.DOWN
+var interaction_range: float = 46.0
+var tool_cooldown: float = 0.0
+var can_move: bool = true
+
+@onready var interact_area: Area2D = null
+
+func _ready() -> void:
+	_build_visuals()
+	_build_interact_area()
+
+func _build_visuals() -> void:
+	# مؤقتاً: تمثيل هندسي واضح حتى تُركّب رسوم البكسل آرت في مرحلة M5
+	var body := ColorRect.new()
+	body.color = Color("d8b24a")
+	body.size = Vector2(26, 34)
+	body.position = Vector2(-13, -28)
+	add_child(body)
+	var head := ColorRect.new()
+	head.color = Color("e8c890")
+	head.size = Vector2(20, 16)
+	head.position = Vector2(-10, -40)
+	add_child(head)
+	var hat := ColorRect.new()
+	hat.color = Color("8a6a3a")
+	hat.size = Vector2(28, 8)
+	hat.position = Vector2(-14, -46)
+	add_child(hat)
+
+func _build_interact_area() -> void:
+	interact_area = Area2D.new()
+	var shape := CollisionShape2D.new()
+	var circle := CircleShape2D.new()
+	circle.radius = interaction_range
+	shape.shape = circle
+	interact_area.add_child(shape)
+	interact_area.collision_layer = 0
+	interact_area.collision_mask = 2
+	add_child(interact_area)
+
+func _physics_process(delta: float) -> void:
+	tool_cooldown = maxf(0.0, tool_cooldown - delta)
+	if not can_move:
+		velocity = Vector2.ZERO
+		move_and_slide()
+		return
+	var dir := Input.get_vector("move_left", "move_right", "move_up", "move_down")
+	velocity = dir * SPEED
+	if dir != Vector2.ZERO:
+		facing = dir.normalized()
+	move_and_slide()
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed("interact"):
+		try_interact()
+	elif event.is_action_pressed("use_tool"):
+		use_current_tool()
+	elif event.is_action_pressed("tool_next"):
+		InventorySystem.cycle_tool()
+	elif event.is_action_pressed("journal"):
+		UIManager.toggle_journal()
+
+func nearest_interactable() -> Node:
+	var best: Node = null
+	var best_dist := interaction_range + 8.0
+	for area in interact_area.get_overlapping_areas():
+		var owner_node := area.get_parent()
+		if owner_node == null or not owner_node.has_method("interact_with"):
+			continue
+		var d: float = owner_node.global_position.distance_to(global_position)
+		if d < best_dist:
+			best_dist = d
+			best = owner_node
+	return best
+
+func try_interact() -> void:
+	if tool_cooldown > 0.0:
+		return
+	var target := nearest_interactable()
+	if target != null:
+		tool_cooldown = 0.25
+		target.interact_with(self)
+
+func use_current_tool() -> void:
+	if tool_cooldown > 0.0:
+		return
+	var tool_id := InventorySystem.selected_tool_id()
+	if tool_id == "":
+		EventBus.notification.emit("بلا أداة", "افتح شجرة الحرفة أولأداة لك.", "info")
+		return
+	tool_cooldown = 0.35
+	if not GameState.spend_energy(TOOL_ENERGY):
+		return
+	var target := nearest_interactable()
+	if target != null and target.has_method("apply_tool"):
+		target.apply_tool(tool_id, self)
+	else:
+		apply_tool_to_ground(tool_id)
+
+## الأدوات الأرضية: تُطبّق على الخلية الأقرب في اتجاه النظر
+func target_cell() -> Vector2i:
+	var probe := global_position + facing * 40.0
+	return Vector2i((probe / 64.0).floor())
+
+func apply_tool_to_ground(tool_id: String) -> void:
+	var cell := target_cell()
+	match tool_id:
+		"tool_hoe":
+			if not FarmSystem.till(cell):
+				EventBus.notification.emit("لا يمكن الحرث", "هنا تراب صلب أو محصول قائم.", "info")
+		"tool_can":
+			if not FarmSystem.water(cell):
+				EventBus.notification.emit("سقي", "لا شيء يسقى هنا.", "info")
+		"tool_knife":
+			pass
+		_:
+			pass

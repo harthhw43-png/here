@@ -1,0 +1,126 @@
+extends Node
+## نظام التقدم — خمس شجرات: الأرض، القطيع، الصيد، العمق، الحرفة.
+## كل عقدة تتطلب: مستوى الشجرة + نقاط + شروط (أعلام/عناصر/عقد سابقة).
+## القاعدة: لا تُفتح عقدة جديدة إلا بعد استخدام ما قبلها بعمق.
+
+signal node_unlocked(tree_id: String, node_id: String)
+signal tree_gate_opened(tree_id: String)
+signal xp_gained(tree_id: String, amount: int)
+signal level_up(tree_id: String, new_level: int)
+signal feature_opened(feature_id: String)
+signal points_changed(tree_id: String)
+
+var tree_levels: Dictionary = {}    # tree_id -> int
+var tree_xp: Dictionary = {}        # tree_id -> float
+var unlocked_nodes: Dictionary = {} # tree_id -> Array[String]
+
+const XP_PER_LEVEL := 100.0
+
+func tree_level(tree_id: String) -> int:
+	return int(tree_levels.get(tree_id, 0))
+
+func tree_xp_value(tree_id: String) -> float:
+	return float(tree_xp.get(tree_id, 0.0))
+
+func xp_ratio(tree_id: String) -> float:
+	return clampf(tree_xp_value(tree_id) / XP_PER_LEVEL, 0.0, 1.0)
+
+func add_xp(tree_id: String, amount: float) -> void:
+	tree_xp[tree_id] = tree_xp_value(tree_id) + amount
+	var leveled := false
+	while tree_xp_value(tree_id) >= XP_PER_LEVEL:
+		tree_xp[tree_id] -= XP_PER_LEVEL
+		tree_levels[tree_id] = tree_level(tree_id) + 1
+		leveled = true
+		EventBus.level_up.emit(tree_id, tree_level(tree_id))
+	if leveled:
+		EventBus.notification.emit("ارتقاء", "شجرة " + DataDB.get_record("trees", tree_id).get("name_ar", tree_id) + " وصلت المستوى " + str(tree_level(tree_id)), "good")
+		points_changed.emit(tree_id)
+	EventBus.xp_gained.emit(tree_id, int(amount))
+
+func is_unlocked(tree_id: String, node_id: String) -> bool:
+	return node_id in unlocked_nodes.get(tree_id, [])
+
+func can_unlock(tree_id: String, node_id: String) -> Dictionary:
+	var node: Dictionary = DataDB.get_record("nodes", node_id)
+	if node.is_empty():
+		return {"ok": false, "reason": "عقدة غير معروفة"}
+	if is_unlocked(tree_id, node_id):
+		return {"ok": false, "reason": "مفتوحة مسبقاً"}
+	var req_level := int(node.get("req_level", 0))
+	if tree_level(tree_id) < req_level:
+		return {"ok": false, "reason": "تحتاج مستوى " + str(req_level) + " في الشجرة"}
+	var req_nodes: Array = node.get("req_nodes", [])
+	for rn in req_nodes:
+		if not is_unlocked(tree_id, rn):
+			return {"ok": false, "reason": "تتطلب: " + DataDB.get_record("nodes", rn).get("name_ar", rn)}
+	var req_flags: Dictionary = node.get("req_flags", {})
+	for f in req_flags:
+		if not bool(GameState.flag(f)):
+			return {"ok": false, "reason": "شرط قصي غير محقق"}
+	var req_items: Dictionary = node.get("req_items", {})
+	if not InventorySystem.has_all(req_items):
+		return {"ok": false, "reason": "عناصر ناقصة"}
+	var cost := int(node.get("cost", 1))
+	var points := int(tree_levels.get(tree_id + "_points", 1))
+	if points < cost:
+		return {"ok": false, "reason": "لا نقاط كافية (" + str(points) + "/" + str(cost) + ")"}
+	return {"ok": true, "reason": "", "cost": cost}
+
+func unlock(tree_id: String, node_id: String) -> bool:
+	var check := can_unlock(tree_id, node_id)
+	if not check.get("ok", false):
+		EventBus.notification.emit("غير متاح", check.get("reason", ""), "warn")
+		return false
+	if not unlocked_nodes.has(tree_id):
+		unlocked_nodes[tree_id] = []
+	unlocked_nodes[tree_id].append(node_id)
+	tree_levels[tree_id + "_points"] = int(tree_levels.get(tree_id + "_points", 1)) - int(check.get("cost", 1))
+	_apply_node_effects(node_id)
+	EventBus.node_unlocked.emit(tree_id, node_id)
+	var node: Dictionary = DataDB.get_record("nodes", node_id)
+	if node.has("opens_feature"):
+		EventBus.feature_opened.emit(node["opens_feature"])
+	if node.has("hint_text"):
+		EventBus.hint_displayed.emit(node_id, node["hint_text"])
+	points_changed.emit(tree_id)
+	return true
+
+func points(tree_id: String) -> int:
+	return int(tree_levels.get(tree_id + "_points", 1))
+
+func spend_points_silent(tree_id: String, amount: int) -> void:
+	tree_levels[tree_id + "_points"] = max(0, points(tree_id) - amount)
+
+func _apply_node_effects(node_id: String) -> void:
+	var node: Dictionary = DataDB.get_record("nodes", node_id)
+	match node_id:
+		"farm_soil_till":
+			InventorySystem.add_tool_to_hotbar("tool_hoe")
+		"farm_water_can":
+			InventorySystem.add_tool_to_hotbar("tool_can")
+		"farm_fertilizer":
+			pass
+		"herd_feed":
+			pass
+		"herd_inspect":
+			pass
+		"hunt_rod":
+			InventorySystem.add_tool_to_hotbar("tool_rod")
+		"hunt_night_bells":
+			InventorySystem.add_tool_to_hotbar("tool_bells")
+		"craft_knife":
+			InventorySystem.add_tool_to_hotbar("tool_knife")
+		_:
+			pass
+	# بعض العقد تمنح عناصر فورية
+	for item in node.get("grants_items", {}):
+		InventorySystem.add_item(item, int(node["grants_items"][item]))
+
+func to_save() -> Dictionary:
+	return {"tree_levels": tree_levels, "tree_xp": tree_xp, "unlocked_nodes": unlocked_nodes}
+
+func from_save(data: Dictionary) -> void:
+	tree_levels = data.get("tree_levels", {})
+	tree_xp = data.get("tree_xp", {})
+	unlocked_nodes = data.get("unlocked_nodes", {})

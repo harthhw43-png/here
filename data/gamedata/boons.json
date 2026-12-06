@@ -1,0 +1,26 @@
+{
+	"boon_sharp_scythe": {
+		"name_ar": "نصل مشدود", "desc_ar": "ضرر +20%", "dmg_mult": 0.2,
+		"rarity": 1
+	},
+	"boon_thick_skin": {
+		"name_ar": "جلد سميك", "desc_ar": "ضرر مأخوذ −15%", "dmg_taken_mult": -0.15,
+		"rarity": 1
+	},
+	"boon_lunar_edge": {
+		"name_ar": "حافة قمرية", "desc_ar": "ضرر +35%، لكن تصبح مرئياً للأعداء أبكر", "dmg_mult": 0.35,
+		"rarity": 2
+	},
+	"boon_silent_step": {
+		"name_ar": "خطوة صامتة", "desc_ar": "ضرر مأخوذ −25%", "dmg_taken_mult": -0.25,
+		"rarity": 2
+	},
+	"boon_well_sight": {
+		"name_ar": "بصر البئر", "desc_ar": "رؤية أوضح للطابق التالي", "dmg_mult": 0.1,
+		"rarity": 1
+	},
+	"boon_bone_grasp": {
+		"name_ar": "قبضة العظام", "desc_ar": "غنائم العظام +1 في كل قتال", "dmg_mult": 0.05,
+		"rarity": 1
+	}
+}

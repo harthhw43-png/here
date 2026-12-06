@@ -1,0 +1,17 @@
+{
+	"chicken": {
+		"name_ar": "دجاجة", "food_item": "feed_basic", "product_id": "egg_common",
+		"product_days": 1, "price": 120, "buyable": true,
+		"desc_ar": "تضع بيضاً. بعض سلالاتها تحمل نقوشاً لا تفهمها."
+	},
+	"cow": {
+		"name_ar": "بقرة", "food_item": "feed_basic", "product_id": "milk_common",
+		"product_days": 2, "price": 450, "buyable": true,
+		"desc_ar": "أجراسها تقرع بنمط معين حين يتغير الطقس."
+	},
+	"sheep": {
+		"name_ar": "خروف", "food_item": "feed_basic", "product_id": "wool_common",
+		"product_days": 3, "price": 380, "buyable": true,
+		"desc_ar": "ينام وحده في الليل. لا ينام أبداً قبل أن ينام الجار."
+	}
+}

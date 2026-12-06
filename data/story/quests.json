@@ -1,0 +1,72 @@
+{
+	"q_prologue_setup": {
+		"name_ar": "أول يوم في الحقول",
+		"objectives": {
+			"till_2": {"text_ar": "احرث خليتين", "count": 2},
+			"plant_1": {"text_ar": "ازرع محصولاً", "count": 1},
+			"feed_chicken": {"text_ar": "أطعم دجاجة", "count": 1}
+		},
+		"rewards": {
+			"money": 30,
+			"xp": {"farm": 40, "herd": 40},
+			"unlock_node": "farm_water_can",
+			"advance_chapter": 1
+		}
+	},
+	"q_first_egg": {
+		"name_ar": "البيضة المنقوشة",
+		"objectives": {
+			"collect_egg": {"text_ar": "اجمع بيضة", "count": 1},
+			"unlock_herd_inspect": {"text_ar": "افتح عقدة فحص البيض", "count": 1}
+		},
+		"rewards": {
+			"money": 40,
+			"xp": {"herd": 60, "cipher": 30},
+			"flags": {"first_egg_done": true}
+		}
+	},
+	"q_well_records": {
+		"name_ar": "سجل البئر",
+		"objectives": {
+			"find_page": {"text_ar": "اعثر على صفحة سجل البئر في العمق", "count": 1},
+			"descend_1": {"text_ar": "انزل العمق مرة", "count": 1}
+		},
+		"rewards": {
+			"xp": {"depths": 60, "cipher": 40},
+			"flags": {"well_records_read": true}
+		}
+	},
+	"q_radio_part": {
+		"name_ar": "قطعة الراديو",
+		"objectives": {
+			"find_radio_part": {"text_ar": "اعثر على قطعة الراديو القديمة", "count": 1},
+			"unlock_craft_radio": {"text_ar": "افتح عقدة إصلاح الراديو", "count": 1}
+		},
+		"rewards": {
+			"xp": {"craft": 80, "cipher": 40},
+			"flags": {"radio_active": true}
+		}
+	},
+	"q_sixth_farmer": {
+		"name_ar": "المزارع السادس",
+		"objectives": {
+			"reach_floor_9": {"text_ar": "اغرق إلى الطابق 9", "count": 1},
+			"find_sixth_farmer": {"text_ar": "اعثر على لوحة المزارع السادس", "count": 1}
+		},
+		"rewards": {
+			"xp": {"depths": 150, "cipher": 80},
+			"advance_chapter": 4
+		}
+	},
+	"q_final_choice": {
+		"name_ar": "الاختيار الأخير",
+		"objectives": {
+			"decode_all_9": {"text_ar": "فُكّ الرموز التسعة", "count": 1},
+			"craft_moon_scythe": {"text_ar": "اصنع المنجل القمري", "count": 1}
+		},
+		"rewards": {
+			"flags": {"final_ready": true},
+			"advance_chapter": 5
+		}
+	}
+}

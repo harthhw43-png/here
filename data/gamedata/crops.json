@@ -1,0 +1,24 @@
+{
+	"turnip": {
+		"name_ar": "لُفت", "days_to_grow": 3, "yield": 2, "stages": 4,
+		"seasons": ["الحرث", "البنور", "الحصيد", "السكون"],
+		"seed_item": "seed_turnip", "harvest_item": "turnip",
+		"stage_icons": ["·", "،", "†", "✿"], "price": 30, "regrows": false,
+		"drain": 1
+	},
+	"wheat": {
+		"name_ar": "حنطة", "days_to_grow": 5, "yield": 3, "stages": 5,
+		"seasons": ["الحرث", "البنور", "الحصيد"],
+		"seed_item": "seed_wheat", "harvest_item": "wheat",
+		"stage_icons": ["·", "·", "،", "†", "✿"], "price": 48, "regrows": false,
+		"drain": 2
+	},
+	"moonroot": {
+		"name_ar": "جذر القمر", "days_to_grow": 7, "yield": 1, "stages": 6,
+		"seasons": ["البنور", "الحصيد"],
+		"seed_item": "seed_moonroot", "harvest_item": "moonroot",
+		"stage_icons": ["·", "·", "·", "،", "†", "☾"], "price": 110, "regrows": false,
+		"drain": 3,
+		"cipher_note": "زرع جذر القمر في نمط خلايا محدد يُشكّل أحد الرموز — عدسة التربة"
+	}
+}

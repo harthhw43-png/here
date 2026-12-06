@@ -1,0 +1,42 @@
+{
+	"homestead": {
+		"name_ar": "المزرعة والضواحي", "req_chapter": 0,
+		"desc_ar": "أرضك. التربة، البئر، الحظائر، وبيتك الصغير."
+	},
+	"village_silence": {
+		"name_ar": "قرية الصمت", "req_chapter": 1,
+		"req_flags": {"chapter_1": true},
+		"desc_ar": "متجر واحد، جار واحد، وراديو يتكلم وحده.",
+		"locked_hint_ar": "تُفتح بعد أول ليلة."
+	},
+	"hanging_forest": {
+		"name_ar": "الغابة المتدلية", "req_chapter": 1,
+		"req_flags": {"chapter_1": true, "village_gate_open": true},
+		"desc_ar": "صيد، حيوانات برية، عسل، وأشجار لا تظلل كما يجب.",
+		"locked_hint_ar": "تُفتح مع باب القرية."
+	},
+	"marsh_salt": {
+		"name_ar": "المستنقع المالح", "req_chapter": 2,
+		"req_flags": {"chapter_2": true},
+		"desc_ar": "صيد متقدم، محاصيل نادرة، وضباب لا يرفع.",
+		"locked_hint_ar": "تُفتح في الفصل الثاني."
+	},
+	"depths_upper": {
+		"name_ar": "العمق — الطبقات العليا", "req_chapter": 1,
+		"req_flags": {"chapter_1": true, "depths_entry_done": true},
+		"desc_ar": "طوابق 1–3: كهوف رطبة، عظام قصيرة، وصدى.",
+		"locked_hint_ar": "يتطلب الحبل العميق وليلاً."
+	},
+	"depths_facility": {
+		"name_ar": "العمق — المنشأة", "req_chapter": 3,
+		"req_flags": {"chapter_3": true, "facility_gate_open": true},
+		"desc_ar": "طوابق 7–12: سجلات الحصاد الأول، ولوحات المزارعين الستة.",
+		"locked_hint_ar": "تُفتح في الفصل الثالث."
+	},
+	"cold_peaks": {
+		"name_ar": "القمم الباردة", "req_chapter": 4,
+		"req_flags": {"chapter_4": true, "final_ready": true},
+		"desc_ar": "نهاية اللعبة. الأراضي المجهولة حيث يُتخذ القرار.",
+		"locked_hint_ar": "تُفتح فقط حين تكتمل التسعة."
+	}
+}
