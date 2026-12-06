@@ -1,4 +1,5 @@
 extends CharacterBody2D
+const AssetDB = preload("res://src/gfx/asset_db.gd")
 ## اللاعب — حركة، تفاعل، استخدام أدوات.
 ## الإيقاع: كل أداة تستهلك طاقة. الطاقة هي العقبة اليومية الأولى.
 
@@ -9,6 +10,8 @@ var facing: Vector2 = Vector2.DOWN
 var interaction_range: float = 46.0
 var tool_cooldown: float = 0.0
 var can_move: bool = true
+var _sprite: AnimatedSprite2D = null
+var _last_dir: String = "down"
 
 @onready var interact_area: Area2D = null
 
@@ -20,22 +23,34 @@ func _ready() -> void:
 	_build_interact_area()
 
 func _build_visuals() -> void:
-	# مؤقتاً: تمثيل هندسي واضح حتى تُركّب رسوم البكسل آرت في مرحلة M5
-	var body := ColorRect.new()
-	body.color = Color("d8b24a")
-	body.size = Vector2(26, 34)
-	body.position = Vector2(-13, -28)
-	add_child(body)
-	var head := ColorRect.new()
-	head.color = Color("e8c890")
-	head.size = Vector2(20, 16)
-	head.position = Vector2(-10, -40)
-	add_child(head)
-	var hat := ColorRect.new()
-	hat.color = Color("8a6a3a")
-	hat.size = Vector2(28, 8)
-	hat.position = Vector2(-14, -46)
-	add_child(hat)
+	var sh := AssetDB.shadow()
+	if sh != null:
+		sh.position = Vector2(0, 14)
+		add_child(sh)
+	_sprite = AnimatedSprite2D.new()
+	var sf := SpriteFrames.new()
+	sf.remove_animation("default")
+	for dir: String in ["down", "up", "left", "right"]:
+		sf.add_animation(dir)
+		sf.set_animation_speed(dir, 6.0)
+		sf.set_animation_loop(dir, true)
+		for f in 2:
+			var t := AssetDB.tex("farmer_%s_%d" % [dir, f])
+			if t != null:
+				sf.add_frame(dir, t)
+	_sprite.sprite_frames = sf
+	_sprite.scale = Vector2(2.4, 2.4)
+	_sprite.play("down")
+	add_child(_sprite)
+	if _sprite.sprite_frames == null or _sprite.sprite_frames.get_frame_count("down") == 0:
+		# احتياطي هندسي إن غاب الأطلس
+		_sprite.queue_free()
+		_sprite = null
+		var body := ColorRect.new()
+		body.color = Color("d8b24a")
+		body.size = Vector2(26, 34)
+		body.position = Vector2(-13, -28)
+		add_child(body)
 
 func _build_interact_area() -> void:
 	interact_area = Area2D.new()
@@ -60,7 +75,25 @@ func _physics_process(delta: float) -> void:
 	velocity = dir * SPEED
 	if dir != Vector2.ZERO:
 		facing = dir.normalized()
+		_update_walk_anim(dir)
+	elif _sprite != null and _sprite.is_playing():
+		_sprite.stop()
+		_sprite.frame = 0
 	move_and_slide()
+
+func _update_walk_anim(dir: Vector2) -> void:
+	if _sprite == null:
+		return
+	var d := "down"
+	if absf(dir.x) > absf(dir.y):
+		d = "right" if dir.x > 0 else "left"
+	else:
+		d = "down" if dir.y > 0 else "up"
+	if d != _last_dir:
+		_last_dir = d
+		_sprite.play(d)
+	elif not _sprite.is_playing():
+		_sprite.play(d)
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("interact"):

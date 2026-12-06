@@ -1,4 +1,5 @@
 extends Node2D
+const AssetDB = preload("res://src/gfx/asset_db.gd")
 ## عقدة موارد — بيانات نقية: نوع، عنصر، حصة يومية.
 ## الأنواع: beehive | forage_bush | wood_pile | salt_flat
 ## تنمو من جديد كل يوم — الإيقاع البطيء يشجع جولات جمع منتظمة.
@@ -15,25 +16,35 @@ func setup(type: String, item: String, daily: int, name_ar: String) -> void:
 	daily_amount = daily
 	display_name = name_ar
 
+const SPRITE_OF_TYPE := {
+	"beehive": "beehive",
+	"forage_bush": "bush",
+	"wood_pile": "wood_pile",
+	"salt_flat": "salt_flat",
+	"mushroom_patch": "mushroom",
+}
+
 func _ready() -> void:
-	var color := Color("3a6a3a")
-	var size := Vector2(40, 40)
-	match resource_type:
-		"beehive":
-			color = Color("c9903a"); size = Vector2(34, 28)
-		"wood_pile":
-			color = Color("6a4a2a"); size = Vector2(48, 30)
-		"salt_flat":
-			color = Color("c8c8c0"); size = Vector2(56, 20)
-		_:
-			color = Color("3a6a3a")
-	var body := ColorRect.new()
-	body.color = color
-	body.size = size
-	body.position = -size / 2.0
-	add_child(body)
+	var body := AssetDB.sprite(SPRITE_OF_TYPE.get(resource_type, "bush"), 2.6)
+	if body != null:
+		add_child(body)
+	else:
+		var color := Color("3a6a3a")
+		var size := Vector2(40, 40)
+		match resource_type:
+			"beehive":
+				color = Color("c9903a"); size = Vector2(34, 28)
+			"wood_pile":
+				color = Color("6a4a2a"); size = Vector2(48, 30)
+			"salt_flat":
+				color = Color("c8c8c0"); size = Vector2(56, 20)
+		var rect := ColorRect.new()
+		rect.color = color
+		rect.size = size
+		rect.position = -size / 2.0
+		add_child(rect)
 	var lbl := Label.new()
-	lbl.position = Vector2(-40, -size.y - 14)
+	lbl.position = Vector2(-40, -30)
 	lbl.add_theme_font_override("font", UIManager.font)
 	lbl.add_theme_font_size_override("font_size", 11)
 	lbl.add_theme_color_override("font_color", Color(1, 1, 1, 0.65))

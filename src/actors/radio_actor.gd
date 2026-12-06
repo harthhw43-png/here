@@ -1,4 +1,5 @@
 extends Node2D
+const AssetDB = preload("res://src/gfx/asset_db.gd")
 ## الراديو — جهاز القرية القديم.
 ## ترددات: البث الرسمي (7)، ترددات ميتة (ضجيج)، والتردد الميت الحقيقي (5.2)
 ## الذي لا يُسمع إلا بعد إصلاح الراديو — ويحمل الهلال الخامس.
@@ -6,16 +7,20 @@ extends Node2D
 var static_noise_label: Label
 
 func _ready() -> void:
-	var body := ColorRect.new()
-	body.color = Color("4a3a3a")
-	body.size = Vector2(48, 34)
-	body.position = Vector2(-24, -26)
-	add_child(body)
-	var dial := ColorRect.new()
-	dial.color = Color("d8b24a")
-	dial.size = Vector2(8, 8)
-	dial.position = Vector2(-4, -14)
-	add_child(dial)
+	var body := AssetDB.sprite("radio", 2.6)
+	if body != null:
+		add_child(body)
+	else:
+		var rect := ColorRect.new()
+		rect.color = Color("4a3a3a")
+		rect.size = Vector2(48, 34)
+		rect.position = Vector2(-24, -26)
+		add_child(rect)
+		var dial := ColorRect.new()
+		dial.color = Color("d8b24a")
+		dial.size = Vector2(8, 8)
+		dial.position = Vector2(-4, -14)
+		add_child(dial)
 	static_noise_label = Label.new()
 	static_noise_label.position = Vector2(-70, 14)
 	static_noise_label.add_theme_font_override("font", UIManager.font)

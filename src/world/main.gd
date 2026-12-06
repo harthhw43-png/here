@@ -1,4 +1,5 @@
 extends Node2D
+const AssetDB = preload("res://src/gfx/asset_db.gd")
 ## المشهد الرئيسي — عالم متصل من مناطق على محور أفقي، كل منطقة Node2D مستقلة.
 ## البوابات بين المناطق مشروطة ببيانات regions.json.
 ## تحسين أندرويد: تُعرض المنطقة الحالية وجيرانها فقط.
@@ -59,11 +60,26 @@ func _region_node(region_id: String) -> Node2D:
 	node.position = Vector2(RegionSystem.world_x(region_id), 0)
 	world_root.add_child(node)
 	region_nodes[region_id] = node
-	# أرض المنطقة
-	var ground := ColorRect.new()
-	ground.color = REGION_GROUND.get(region_id, Color("3a5a2a"))
-	ground.size = Vector2(700, 960)
-	node.add_child(ground)
+	# أرض المنطقة: عشب مبلط، وطين ملوّن فوقه بشفافية لهوية كل منطقة
+	var ground := Sprite2D.new()
+	ground.texture = AssetDB.tex("soil_grass")
+	if ground.texture != null:
+		ground.region_enabled = true
+		ground.region_rect = Rect2(0, 0, 700 / 4.0, 960 / 4.0)
+		ground.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
+		ground.centered = false
+		ground.scale = Vector2(4, 4)
+		node.add_child(ground)
+		var tint := ColorRect.new()
+		tint.color = REGION_GROUND.get(region_id, Color("3a5a2a"))
+		tint.color.a = 0.35
+		tint.size = Vector2(700, 960)
+		node.add_child(tint)
+	else:
+		var rect := ColorRect.new()
+		rect.color = REGION_GROUND.get(region_id, Color("3a5a2a"))
+		rect.size = Vector2(700, 960)
+		node.add_child(rect)
 	var sign_label := Label.new()
 	sign_label.text = RegionSystem.region_name(region_id)
 	sign_label.position = Vector2(250, 40)
@@ -150,6 +166,17 @@ func _build_homestead() -> void:
 	river.position = Vector2(0, 800)
 	river.size = Vector2(1400, 160)
 	world_root.add_child(river)
+	var wave := AssetDB.sprite("fishing_spot", 3.0)
+	if wave != null:
+		wave.modulate = Color(1, 1, 1, 0.22)
+		for wx in range(0, 1400, 96):
+			for wy in [816, 880, 928]:
+				var wl := Sprite2D.new()
+				wl.texture = wave.texture
+				wl.position = Vector2(wx + 48, wy)
+				wl.scale = Vector2(3, 3)
+				wl.modulate = wave.modulate
+				world_root.add_child(wl)
 	var fishing := FishingSpot.new()
 	fishing.position = Vector2(300, 860)
 	region.add_child(fishing)
@@ -170,11 +197,17 @@ func _build_hanging_forest() -> void:
 	var region := _region_node("hanging_forest")
 	# أشجار للجو العام
 	for i in range(6):
-		var tree := ColorRect.new()
-		tree.color = Color("1a3018")
-		tree.position = Vector2(80 + i * 105, 90)
-		tree.size = Vector2(26, 90)
-		region.add_child(tree)
+		var tree := AssetDB.sprite("tree", 3.6)
+		if tree != null:
+			tree.position = Vector2(80 + i * 105, 130)
+			tree.modulate = Color(0.75, 0.85, 0.75)
+			region.add_child(tree)
+		else:
+			var rect := ColorRect.new()
+			rect.color = Color("1a3018")
+			rect.position = Vector2(80 + i * 105, 90)
+			rect.size = Vector2(26, 90)
+			region.add_child(rect)
 	_build_region_content(region, "hanging_forest")
 
 func _build_marsh_salt() -> void:

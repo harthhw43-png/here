@@ -1,4 +1,5 @@
 extends Node2D
+const AssetDB = preload("res://src/gfx/asset_db.gd")
 ## بوابة منطقة — تحويل اللاعب إلى المنطقة المجاورة بشروطها.
 
 var target_region: String = ""
@@ -9,11 +10,15 @@ func setup(target: String, dir: int = 1) -> void:
 	direction = dir
 
 func _ready() -> void:
-	var gate := ColorRect.new()
-	gate.color = Color(0.9, 0.85, 0.6, 0.5)
-	gate.size = Vector2(26, 120)
-	gate.position = Vector2(-13, -60)
-	add_child(gate)
+	var gate := AssetDB.anim_sprite("portal", 2, 3.0, 3.4)
+	if gate != null:
+		add_child(gate)
+	else:
+		var rect := ColorRect.new()
+		rect.color = Color(0.9, 0.85, 0.6, 0.5)
+		rect.size = Vector2(26, 120)
+		rect.position = Vector2(-13, -60)
+		add_child(rect)
 	var lbl := Label.new()
 	lbl.position = Vector2(-40, -86)
 	lbl.add_theme_font_override("font", UIManager.font)

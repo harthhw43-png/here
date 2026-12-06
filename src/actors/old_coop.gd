@@ -1,19 +1,25 @@
 extends Node2D
+const AssetDB = preload("res://src/gfx/asset_db.gd")
 ## الحظيرة القديمة — مصدر قطعة الراديو (الفصل 2) ومكان البحث.
 
 var searched: bool = false
 
 func _ready() -> void:
-	var ruin := ColorRect.new()
-	ruin.color = Color("5a5044")
-	ruin.size = Vector2(72, 44)
-	ruin.position = Vector2(-36, -32)
-	add_child(ruin)
-	var crack := ColorRect.new()
-	crack.color = Color("2a2620")
-	crack.size = Vector2(20, 8)
-	crack.position = Vector2(-10, -20)
-	add_child(crack)
+	var ruin := AssetDB.sprite("coop", 3.2)
+	if ruin != null:
+		ruin.modulate = Color(0.65, 0.6, 0.55)
+		add_child(ruin)
+	else:
+		var rect := ColorRect.new()
+		rect.color = Color("5a5044")
+		rect.size = Vector2(72, 44)
+		rect.position = Vector2(-36, -32)
+		add_child(rect)
+		var crack := ColorRect.new()
+		crack.color = Color("2a2620")
+		crack.size = Vector2(20, 8)
+		crack.position = Vector2(-10, -20)
+		add_child(crack)
 
 func interact_with(_player: Node) -> void:
 	if not searched and GameState.chapter >= 2:

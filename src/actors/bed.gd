@@ -1,17 +1,22 @@
 extends Node2D
+const AssetDB = preload("res://src/gfx/asset_db.gd")
 ## السرير — نوم اختياري: يستعيد الطاقة وينتقل لليوم التالي بأمان.
 
 func _ready() -> void:
-	var mattress := ColorRect.new()
-	mattress.color = Color("8a7a5a")
-	mattress.size = Vector2(56, 32)
-	mattress.position = Vector2(-28, -16)
-	add_child(mattress)
-	var pillow := ColorRect.new()
-	pillow.color = Color("e0d8c0")
-	pillow.size = Vector2(16, 24)
-	pillow.position = Vector2(-28, -20)
-	add_child(pillow)
+	var mattress := AssetDB.sprite("bed", 3.0)
+	if mattress != null:
+		add_child(mattress)
+	else:
+		var rect := ColorRect.new()
+		rect.color = Color("8a7a5a")
+		rect.size = Vector2(56, 32)
+		rect.position = Vector2(-28, -16)
+		add_child(rect)
+		var pillow := ColorRect.new()
+		pillow.color = Color("e0d8c0")
+		pillow.size = Vector2(16, 24)
+		pillow.position = Vector2(-28, -20)
+		add_child(pillow)
 
 func interact_with(_player: Node) -> void:
 	if TimeSystem.phase != "night" and TimeSystem.phase != "dusk":

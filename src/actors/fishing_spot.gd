@@ -1,19 +1,24 @@
 extends Node2D
+const AssetDB = preload("res://src/gfx/asset_db.gd")
 ## بقعة صيد — تفاعل مع صنارة يبدأ مواجهة السمك.
 ## الواجهة (شريط الشد) في HUD؛ المنطق في HuntSystem.
 
 func _ready() -> void:
-	var water := ColorRect.new()
-	water.color = Color("2a5a7a")
-	water.size = Vector2(96, 48)
-	water.position = Vector2(-48, -24)
-	add_child(water)
-	var ripples := Label.new()
-	ripples.text = "≈ ≈ ≈"
-	ripples.position = Vector2(-24, -18)
-	ripples.add_theme_font_size_override("font_size", 14)
-	ripples.add_theme_color_override("font_color", Color("6a9aba"))
-	add_child(ripples)
+	var water := AssetDB.sprite("fishing_spot", 3.0)
+	if water != null:
+		add_child(water)
+	else:
+		var rect := ColorRect.new()
+		rect.color = Color("2a5a7a")
+		rect.size = Vector2(96, 48)
+		rect.position = Vector2(-48, -24)
+		add_child(rect)
+		var ripples := Label.new()
+		ripples.text = "≈ ≈ ≈"
+		ripples.position = Vector2(-24, -18)
+		ripples.add_theme_font_size_override("font_size", 14)
+		ripples.add_theme_color_override("font_color", Color("6a9aba"))
+		add_child(ripples)
 
 func interact_with(_player: Node) -> void:
 	if not ProgressionSystem.is_unlocked("hunt", "hunt_rod"):

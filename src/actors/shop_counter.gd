@@ -1,12 +1,17 @@
 extends Node2D
+const AssetDB = preload("res://src/gfx/asset_db.gd")
 ## كاونتر المتجر — فتح واجهة البيع والشراء.
 
 func _ready() -> void:
-	var counter := ColorRect.new()
-	counter.color = Color("6a4a2a")
-	counter.size = Vector2(64, 28)
-	counter.position = Vector2(-32, -14)
-	add_child(counter)
+	var counter := AssetDB.sprite("shop_counter", 3.0)
+	if counter != null:
+		add_child(counter)
+	else:
+		var rect := ColorRect.new()
+		rect.color = Color("6a4a2a")
+		rect.size = Vector2(64, 28)
+		rect.position = Vector2(-32, -14)
+		add_child(rect)
 	var sign_label := Label.new()
 	sign_label.text = "متجـر"
 	sign_label.position = Vector2(-18, -44)

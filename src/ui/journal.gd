@@ -2,6 +2,8 @@ extends CanvasLayer
 ## الدفتر — مركز اللعبة: مهام، خريطة، اللغز (خريطة الرموز)، القطيع، المخزون.
 ## 5 تابات، RTL، مفتوح بـ J. هنا يتابع اللاعب اللغز الممتد والترقيات.
 
+const AssetDB = preload("res://src/gfx/asset_db.gd")
+
 const TABS := [
 	{"id": "quests", "name": "المهام"},
 	{"id": "map", "name": "الخريطة"},
@@ -111,9 +113,8 @@ func _render_cipher() -> void:
 	for sid in CipherSystem.symbols:
 		var s: Dictionary = CipherSystem.symbols[sid]
 		var rec: Dictionary = DataDB.get_record("moon_symbols", sid)
-		var icon := "●" if s["decoded"] else ("◐" if s["discovered"] else "○")
 		var color_key := "good" if s["decoded"] else ("warn" if s["discovered"] else "info")
-		_add_row("%s %s — %s" % [icon, rec.get("name_ar", sid), CipherSystem.symbol_hint(sid)], color_key, 14)
+		_add_moon_row(sid, rec, s, color_key)
 		if s["discovered"] and not s["decoded"]:
 			# عرض العدسات المفتوحة للاعب ليجرّبها
 			var lens_buttons := HBoxContainer.new()
@@ -131,6 +132,26 @@ func _render_cipher() -> void:
 						_render()
 				)
 				lens_buttons.add_child(b)
+
+## صف رمز قمر: أيقونة سبرايت + اسم وتلميح (بديل نصي عند غياب الأطلس)
+func _add_moon_row(sid: String, rec: Dictionary, s: Dictionary, color_key: String) -> void:
+	var icon := "●" if s["decoded"] else ("◐" if s["discovered"] else "○")
+	var tex := AssetDB.tex(sid) if sid.begins_with("moon_") else null
+	if tex == null:
+		_add_row("%s %s — %s" % [icon, rec.get("name_ar", sid), CipherSystem.symbol_hint(sid)], color_key, 14)
+		return
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 8)
+	content_box.add_child(row)
+	var ic := TextureRect.new()
+	ic.texture = tex
+	ic.custom_minimum_size = Vector2(24, 24)
+	ic.stretch_mode = TextureRect.STRETCH_SCALE
+	ic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	ic.modulate = Color(1, 1, 1, 1.0) if s["decoded"] else (Color(1, 0.9, 0.6, 0.9) if s["discovered"] else Color(0.5, 0.5, 0.5, 0.35))
+	row.add_child(ic)
+	var name_lbl := UIManager.make_label("%s — %s" % [rec.get("name_ar", sid), CipherSystem.symbol_hint(sid)], 14, color_key)
+	row.add_child(name_lbl)
 
 func _tree_of_node(node_id: String) -> String:
 	if node_id.begins_with("farm_"): return "farm"
