@@ -28,6 +28,7 @@ func _ready() -> void:
 	_test_m10_finale()
 	_test_m11_art()
 	await _test_m12_touch_layout()
+	_test_m13_npc_art()
 	_test_save_load()
 	print("=== النتيجة: %d فحص، %d فشل ===" % [checks, failures.size()])
 	for f in failures:
@@ -745,6 +746,47 @@ func QustSystem_noop() -> void:
 	pass
 
 ## ---------------------------------------------------------------- الحفظ
+## ------------------------------------------------------- رسمات سكان القرية (M13)
+func _test_m13_npc_art() -> void:
+	print("-- رسمات سكان القرية")
+	var AssetDBS := preload("res://src/gfx/asset_db.gd")
+	var npc_script := preload("res://src/actors/npc_actor.gd")
+	for id in ["neighbor_old_man", "shopkeeper", "radio_keeper"]:
+		check(npc_script.SPRITE_OF_NPC.get(id, "") != "", "%s له رسمة خاصة" % id)
+		check(AssetDBS.has(npc_script.SPRITE_OF_NPC[id]), "سبرايت %s مولَّد ومسجَّل" % npc_script.SPRITE_OF_NPC[id])
+		check(npc_script.LATE_OF_NPC.has(id), "%s له هيئة الفصل 3" % id)
+		check(AssetDBS.has(npc_script.LATE_OF_NPC[id]), "سبرايت %s مولَّد ومسجَّل" % npc_script.LATE_OF_NPC[id])
+	var saved_ch := GameState.chapter
+	GameState.chapter = 1
+	var na: Node2D = npc_script.new()
+	na.setup("neighbor_old_man")
+	add_child(na)
+	await get_tree().process_frame
+	var body: Sprite2D = na.get_node_or_null("Body")
+	check(body != null and body.texture != null, "جسد الجار العجوز برسمته الخاصة تحت Body")
+	var early_region: Rect2 = body.texture.get("region") if body != null else Rect2()
+	var late_tex: Texture2D = AssetDBS.tex(npc_script.LATE_OF_NPC["neighbor_old_man"])
+	check(late_tex != null and late_tex.get("region") != early_region, "الهيئة المتأخرة قص مختلف عن المبكرة")
+	check(na._body_sprite_name() == npc_script.SPRITE_OF_NPC["neighbor_old_man"], "الفصل 1: اختيار الهيئة المبكرة")
+	GameState.chapter = 3
+	na._refresh_look()
+	if body != null:
+		check(body.texture.get("region") == late_tex.get("region"), "الفصل 3: التبديل الفوري إلى هيئة الصمت")
+		var npc_rec: Dictionary = DataDB.get_record("npcs", "neighbor_old_man")
+		check(body.modulate == Color(npc_rec.get("color_late", "6a5a4a")), "الفصل 3: لون color_late مطبَّق")
+	check(na._body_sprite_name() == npc_script.LATE_OF_NPC["neighbor_old_man"], "الفصل 3: اختيار الهيئة المتأخرة")
+	na.queue_free()
+	GameState.chapter = 1
+	var nw: Node2D = npc_script.new()
+	nw.setup("witness_heart")
+	add_child(nw)
+	await get_tree().process_frame
+	var wbody: Sprite2D = nw.get_node_or_null("Body")
+	if wbody != null:
+		check(wbody.texture.get("region") == AssetDBS.tex("witness").get("region"), "الشاهد يبقى برسمته مهما تقدّم الفصل")
+	nw.queue_free()
+	GameState.chapter = saved_ch
+
 func _test_save_load() -> void:
 	print("-- الحفظ والتحميل")
 	var crystals_before := InventorySystem.count("depth_crystal")

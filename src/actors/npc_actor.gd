@@ -6,10 +6,24 @@ var npc_id: String = ""
 
 const SPRITE_OF_NPC := {
 	"witness_heart": "witness",
+	"neighbor_old_man": "npc_elder",
+	"shopkeeper": "npc_shop",
+	"radio_keeper": "npc_radio",
+}
+# هيئة الفصل 3 — القرية تصمت ويتبدّل أهلها
+const LATE_OF_NPC := {
+	"neighbor_old_man": "npc_elder_late",
+	"shopkeeper": "npc_shop_late",
+	"radio_keeper": "npc_radio_late",
 }
 
 func setup(id: String) -> void:
 	npc_id = id
+
+func _body_sprite_name() -> String:
+	if GameState.chapter >= 3 and LATE_OF_NPC.has(npc_id):
+		return LATE_OF_NPC[npc_id]
+	return SPRITE_OF_NPC.get(npc_id, "farmer_down_0")
 
 func _ready() -> void:
 	var npc: Dictionary = DataDB.get_record("npcs", npc_id)
@@ -17,7 +31,7 @@ func _ready() -> void:
 	if sh != null:
 		sh.position = Vector2(0, 16)
 		add_child(sh)
-	var body := AssetDB.sprite(SPRITE_OF_NPC.get(npc_id, "farmer_down_0"), 2.2)
+	var body := AssetDB.sprite(_body_sprite_name(), 2.2)
 	if body != null:
 		body.modulate = Color(npc.get("color", "8a8a8a"))
 		body.name = "Body"
@@ -38,11 +52,15 @@ func _ready() -> void:
 	EventBus.chapter_advanced.connect(func(_c): _refresh_look())
 
 func _refresh_look() -> void:
-	# في الفصل 3: شخصيات القرية تصبح أكثر صمتاً — نغيّر لونهم قليلاً
+	# في الفصل 3: شخصيات القرية تتبدّل هيئتها إلى نسخة الصمت + تغيّر لون خفيف
 	var npc: Dictionary = DataDB.get_record("npcs", npc_id)
-	var body := get_child(1) if get_child_count() > 1 else get_child(0)
+	var body := get_node_or_null("Body")
 	var tint := Color(npc.get("color_late", npc.get("color", "8a8a8a"))) if GameState.chapter >= 3 else Color(npc.get("color", "8a8a8a"))
 	if body is Sprite2D:
+		if LATE_OF_NPC.has(npc_id):
+			var tex := AssetDB.tex(_body_sprite_name())
+			if tex != null and body.texture != tex:
+				body.texture = tex
 		body.modulate = tint
 	elif body is ColorRect:
 		body.color = tint
