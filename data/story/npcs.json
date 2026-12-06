@@ -4,8 +4,7 @@
 		"desc_ar": "ساكن القرية الأقدم. يتكلم بالأمثال ويخفي أكثر مما يقول.",
 		"dialogue_entries": [
 			{
-				"dialogue_id": "dlg_neighbor_prologue", "priority": 10,
-				"req_flags": {"chapter_0": true}
+				"dialogue_id": "dlg_neighbor_prologue", "priority": 10
 			},
 			{
 				"dialogue_id": "dlg_neighbor_c1_first", "priority": 20,

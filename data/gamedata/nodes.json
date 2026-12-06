@@ -26,7 +26,7 @@
 	"hunt_night_bells": {"tree": "hunt", "name_ar": "أجراس الليل", "cost": 2, "req_level": 2,
 		"req_nodes": ["hunt_tension"], "desc_ar": "صيد ليلي بالنمط الصوتي. عقدة لعدسة الأجراس.", "req_flags": {"chapter_1": true}, "grants_items": {"tool_bells": 1}},
 
-	"depths_entry": {"tree": "depths", "name_ar": "الحبل العميق", "cost": 1, "req_level": 1,
+	"depths_entry": {"tree": "depths", "name_ar": "الحبل العميق", "cost": 1, "req_level": 0,
 		"desc_ar": "فتح نزول العمق من البئر ليلاً.", "req_flags": {"chapter_1": true}},
 	"depths_loot_secure": {"tree": "depths", "name_ar": "تأمين الغنائم", "cost": 1, "req_level": 2,
 		"req_nodes": ["depths_entry"], "desc_ar": "حفظ الغنائم عند بئر الطابق."},

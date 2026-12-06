@@ -78,10 +78,6 @@ func _correct_lens(symbol_id: String) -> String:
 	return rec.get("lens", "herd")
 
 func _tree_of(node_id: String) -> String:
-	for tree_id in DataDB.ids("trees"):
-		for node in DataDB.table("nodes"):
-			if node.begins_with(tree_id + "_"):
-				pass
 	# اشتقاق الشجرة من بادئة العقدة: farm_ | herd_ | hunt_ | depths_ | craft_
 	if node_id.begins_with("farm_"): return "farm"
 	if node_id.begins_with("herd_"): return "herd"
