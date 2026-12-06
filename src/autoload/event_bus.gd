@@ -68,6 +68,7 @@ signal depth_run_ended(result: String, summary: Dictionary) # escaped | died | r
 signal boon_offered(boon_ids: Array)
 signal boon_taken(boon_id: String)
 signal weapon_changed(weapon_id: String)
+signal enemy_defeated(enemy_id: String)
 signal player_damaged(amount: int, hp_left: int)
 signal player_healed(amount: int, hp_left: int)
 

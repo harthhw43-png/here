@@ -24,6 +24,7 @@ func _ready() -> void:
 	_test_progression_balance()
 	_test_ui_touch()
 	_test_audio()
+	_test_m9_heart()
 	_test_save_load()
 	print("=== النتيجة: %d فحص، %d فشل ===" % [checks, failures.size()])
 	for f in failures:
@@ -58,6 +59,72 @@ func _test_ui_touch() -> void:
 	check(UIManager.notification_queue.size() == before + 1, "طابور الإشعارات يعمل")
 	UIManager.notification_queue.clear()
 	check(ProgressionSystem.total_level() >= 0 and ProgressionSystem.total_xp() >= 0, "أرقام كلية للخبرة صالحة")
+
+## ----------------------------------------------------------- قلب الصمت (M9)
+func _test_m9_heart() -> void:
+	print("-- قلب الصمت والفصول 5-7")
+	# تصفية حالة نظيفة
+	RegionSystem.current_region = "homestead"
+	GameState.chapter = 0
+	GameState.story_flags.clear()
+
+	# البيانات الجديدة محمّلة
+	check(DataDB.count("regions") == 8, "المناطق الثماني محمّلة (%d)" % DataDB.count("regions"))
+	var heart: Dictionary = DataDB.get_record("regions", "heart_of_silence")
+	check(heart.has("req_flags") and heart["req_flags"].has("cipher_complete"), "قلب الصمت مُبوَّب باتمام التسعة")
+	check(DataDB.has_record("weapons", "silence_blade") and DataDB.has_record("weapons", "heart_hammer") and DataDB.has_record("weapons", "crystal_lance"), "الأسلحة الثلاثة الجديدة موجودة")
+	check(DataDB.has_record("depth_enemies", "silent_choir") and DataDB.has_record("depth_enemies", "field_witness") and DataDB.has_record("depth_enemies", "heart_warden"), "الأعداء الثلاثة الجدد موجودون")
+	check(DataDB.has_record("nodes", "craft_heart_key") and DataDB.has_record("nodes", "depths_heart_ward"), "عقدا القلب موجودان")
+	check(DataDB.has_record("quests", "q_heart_key") and DataDB.has_record("quests", "q_heart_walk") and DataDB.has_record("quests", "q_last_truth"), "مهام القلب الثلاث موجودة")
+	check(DataDB.has_record("story_pages", "page_heart_final"), "لوحة القلب النهائية موجودة")
+
+	# البوابة: مقفلة حتى الفصل 5 + التسعة
+	check(not RegionSystem.is_unlocked("heart_of_silence"), "قلب الصمت مقفل في البداية")
+	GameState.chapter = 5
+	GameState.set_flag("chapter_5")
+	check(not RegionSystem.is_unlocked("heart_of_silence"), "قلب الصمت مقفل حتى مع الفصل 5 بدون التسعة")
+	GameState.set_flag("cipher_complete")
+	check(RegionSystem.is_unlocked("heart_of_silence"), "قلب الصمت يُفتح بالفصل 5 + التسعة مكتملة")
+	RegionSystem.current_region = "cold_peaks"
+	check(RegionSystem.is_visible("heart_of_silence"), "قلب الصمت يُعرض جاراً للقمم")
+
+	# توزيع الأعداء بالطوابق: الجوقة لا تظهر فوق، وتظهر تحت
+	var deep_on_top := false
+	for i in range(30):
+		for e in DepthsManager._roll_enemies(2):
+			if String(e) in ["silent_choir", "field_witness", "heart_warden"]:
+				deep_on_top = true
+	check(not deep_on_top, "أعداء الأعماق لا يظهرون في الطابق 2")
+	var warden_seen := false
+	for i in range(40):
+		if "heart_warden" in DepthsManager._roll_enemies(12):
+			warden_seen = true
+	check(warden_seen, "حارس القلب يظهر في الطابق 12")
+
+	# الشاهد: حوار يُنتقى حسب الفصل
+	DialogueSystem.talk("witness_heart")
+	check(DialogueSystem.active_key == "dlg_witness_intro", "الشاهد يفتتح بالفصل 5")
+
+	# مهمة سير القلب: دخول المنطقة + هزيمة الجوقة ×3 → سلاح + فصل 6
+	QuestSystem.start_quest("q_heart_walk")
+	EventBus.region_changed.emit("heart_of_silence")
+	for i in range(3):
+		EventBus.enemy_defeated.emit("silent_choir")
+	check(QuestSystem.is_completed("q_heart_walk"), "سير القلب تكتمل بالأحداث الحقيقية")
+	check("silence_blade" in DepthsManager.weapons_owned, "نصل الصمت مُنِح كمكافأة")
+	check(GameState.chapter == 6, "الفصل السادس فُتح بإكمال سير القلب")
+
+	# الشاهد يكشف الحقيقة في الفصل 6
+	DialogueSystem.talk("witness_heart")
+	check(DialogueSystem.active_key == "dlg_witness_truth", "الشاهد يكشف الحقيقة في الفصل 6")
+
+	# الحقيقة الأخيرة: الطابق 12 + اللوحة → سلاح + فصل 7
+	EventBus.depth_floor_reached.emit(12)
+	EventBus.lore_page_found.emit("page_heart_final")
+	check(QuestSystem.is_completed("q_last_truth"), "الحقيقة الأخيرة تكتمل")
+	check("heart_hammer" in DepthsManager.weapons_owned, "مطرقة القلب مُنِحت كمكافأة")
+	check(GameState.chapter == 7, "الفصل السابع: الصمت الجديد")
+	check(bool(GameState.flag("new_silence")), "علم نهاية اللعبة الجديدة مسجل")
 
 ## ----------------------------------------------------------- الصوتيات (M7)
 func _test_audio() -> void:

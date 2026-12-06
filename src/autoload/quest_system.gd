@@ -24,6 +24,9 @@ func _event_links() -> void:
 	EventBus.cipher_complete.connect(func(): _route_event("cipher_complete"))
 	EventBus.depth_run_started.connect(func(_f, _s): _route_event("depth_run_started"))
 	EventBus.depth_floor_reached.connect(func(f: int): _route_event("depth_floor:" + str(f)))
+	EventBus.moon_fragment_decoded.connect(func(symbol_id, _l): _route_event("moon_decoded:" + symbol_id))
+	EventBus.region_changed.connect(func(region_id): _route_event("region:" + region_id))
+	EventBus.enemy_defeated.connect(func(enemy_id): _route_event("enemy_defeated:" + enemy_id))
 
 func _route_event(event_key: String) -> void:
 	for quest_id in active_quests:
@@ -35,7 +38,7 @@ func _route_event(event_key: String) -> void:
 				continue
 			if obj_event == event_key:
 				progress_quest(quest_id, obj_id, 1)
-			elif obj_event == "lore_page_found:*" and event_key.begins_with("lore_page_found:"):
+			elif obj_event.ends_with(":*") and event_key.begins_with(obj_event.trim_suffix("*")):
 				progress_quest(quest_id, obj_id, 1)
 			elif obj_event.begins_with("depth_floor:") and event_key.begins_with("depth_floor:"):
 				if int(event_key.split(":")[1]) >= int(obj_event.split(":")[1]):
@@ -100,6 +103,10 @@ func complete_quest(quest_id: String) -> void:
 		ProgressionSystem.force_unlock(tree_id, node_id)
 	if rewards.has("advance_chapter"):
 		DialogueSystem.advance_chapter(int(rewards["advance_chapter"]))
+	if rewards.has("weapon"):
+		var weapon_id: String = rewards["weapon"]
+		DepthsManager.equip_weapon(weapon_id)
+		EventBus.notification.emit("سلاح جديد", DataDB.get_record("weapons", weapon_id).get("name_ar", weapon_id), "good")
 	active_quests.erase(quest_id)
 	completed_quests.append(quest_id)
 	EventBus.quest_completed.emit(quest_id, rewards)

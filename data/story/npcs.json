@@ -1,42 +1,100 @@
 {
 	"neighbor_old_man": {
-		"name_ar": "الجار العجوز", "color": "9a8a6a", "color_late": "6a5a4a",
-		"desc_ar": "ساكن القرية الأقدم. يتكلم بالأمثال ويخفي أكثر مما يقول.",
-		"dialogue_entries": [
-			{
-				"dialogue_id": "dlg_neighbor_prologue", "priority": 10
-			},
-			{
-				"dialogue_id": "dlg_neighbor_c1_first", "priority": 20,
-				"min_chapter": 1, "max_chapter": 1
-			},
-			{
-				"dialogue_id": "dlg_neighbor_c2_repeat", "priority": 15,
-				"min_chapter": 2, "max_chapter": 2
-			},
-			{
-				"dialogue_id": "dlg_neighbor_c3_silent", "priority": 12,
-				"min_chapter": 3
-			}
-		]
+			"name_ar": "الجار العجوز",
+			"color": "9a8a6a",
+			"color_late": "6a5a4a",
+			"desc_ar": "ساكن القرية الأقدم. يتكلم بالأمثال ويخفي أكثر مما يقول.",
+			"dialogue_entries": [
+					{
+							"dialogue_id": "dlg_neighbor_prologue",
+							"priority": 10
+					},
+					{
+							"dialogue_id": "dlg_neighbor_c1_first",
+							"priority": 20,
+							"min_chapter": 1,
+							"max_chapter": 1
+					},
+					{
+							"dialogue_id": "dlg_neighbor_c2_repeat",
+							"priority": 15,
+							"min_chapter": 2,
+							"max_chapter": 2
+					},
+					{
+							"dialogue_id": "dlg_neighbor_c3_silent",
+							"priority": 12,
+							"min_chapter": 3
+					}
+			]
 	},
 	"shopkeeper": {
-		"name_ar": "صاحب المتجر", "color": "6a8a9a", "color_late": "4a6a7a",
-		"desc_ar": "المتجر الوحيد. الرفوف نصفها فارغة منذ بدأت تلعب.",
-		"dialogue_entries": [
-			{"dialogue_id": "dlg_shop_prologue", "priority": 10},
-			{"dialogue_id": "dlg_shop_c1", "priority": 15, "min_chapter": 1, "max_chapter": 1},
-			{"dialogue_id": "dlg_shop_c2_same_phrases", "priority": 20, "min_chapter": 2, "max_chapter": 2},
-			{"dialogue_id": "dlg_shop_c3", "priority": 12, "min_chapter": 3}
-		]
+			"name_ar": "صاحب المتجر",
+			"color": "6a8a9a",
+			"color_late": "4a6a7a",
+			"desc_ar": "المتجر الوحيد. الرفوف نصفها فارغة منذ بدأت تلعب.",
+			"dialogue_entries": [
+					{
+							"dialogue_id": "dlg_shop_prologue",
+							"priority": 10
+					},
+					{
+							"dialogue_id": "dlg_shop_c1",
+							"priority": 15,
+							"min_chapter": 1,
+							"max_chapter": 1
+					},
+					{
+							"dialogue_id": "dlg_shop_c2_same_phrases",
+							"priority": 20,
+							"min_chapter": 2,
+							"max_chapter": 2
+					},
+					{
+							"dialogue_id": "dlg_shop_c3",
+							"priority": 12,
+							"min_chapter": 3
+					}
+			]
 	},
 	"radio_keeper": {
-		"name_ar": "حارس الإذاعة", "color": "8a6a9a", "color_late": "5a4a6a",
-		"desc_ar": "لا أحد يعرفه إلا صوته عبر جهاز الراديو القديم في القرية.",
-		"dialogue_entries": [
-			{"dialogue_id": "dlg_radio_intro", "priority": 10},
-			{"dialogue_id": "dlg_radio_c2_frequencies", "priority": 20, "min_chapter": 2},
-			{"dialogue_id": "dlg_radio_c3_truth", "priority": 30, "min_chapter": 3}
-		]
+			"name_ar": "حارس الإذاعة",
+			"color": "8a6a9a",
+			"color_late": "5a4a6a",
+			"desc_ar": "لا أحد يعرفه إلا صوته عبر جهاز الراديو القديم في القرية.",
+			"dialogue_entries": [
+					{
+							"dialogue_id": "dlg_radio_intro",
+							"priority": 10
+					},
+					{
+							"dialogue_id": "dlg_radio_c2_frequencies",
+							"priority": 20,
+							"min_chapter": 2
+					},
+					{
+							"dialogue_id": "dlg_radio_c3_truth",
+							"priority": 30,
+							"min_chapter": 3
+					}
+			]
+	},
+	"witness_heart": {
+			"name_ar": "الشاهد",
+			"color": "7a8a5a",
+			"color_late": "4a5a3a",
+			"desc_ar": "يقف في قلب الصمت كأنه زُرع هناك. وجهه مألوف من لوحات المزارعين الستة.",
+			"dialogue_entries": [
+					{
+							"dialogue_id": "dlg_witness_intro",
+							"priority": 10,
+							"min_chapter": 5
+					},
+					{
+							"dialogue_id": "dlg_witness_truth",
+							"priority": 30,
+							"min_chapter": 6
+					}
+			]
 	}
 }

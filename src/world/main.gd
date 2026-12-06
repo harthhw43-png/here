@@ -103,6 +103,7 @@ func _build_world() -> void:
 	_build_hanging_forest()
 	_build_marsh_salt()
 	_build_cold_peaks()
+	_build_heart_of_silence()
 	_build_portals()
 
 	player = PlayerScript.new()
@@ -235,6 +236,33 @@ func _build_cold_peaks() -> void:
 		altar.position = Vector2(content["altar"][0], content["altar"][1])
 		region.add_child(altar)
 
+func _build_heart_of_silence() -> void:
+	var region := _region_node("heart_of_silence")
+	# أرض نابضة — لون مختلف كلياً عن كل المناطق
+	var pulse := ColorRect.new()
+	pulse.color = Color("3a2a3a")
+	pulse.position = Vector2(0, 0)
+	pulse.size = Vector2(700, 960)
+	region.add_child(pulse)
+	# عروق القلب — خطوط تنبض
+	for i in range(3):
+		var vein := ColorRect.new()
+		vein.color = Color("6a4a5a")
+		vein.position = Vector2(140 + i * 180, 180)
+		vein.size = Vector2(14, 560)
+		region.add_child(vein)
+	var fog := ColorRect.new()
+	fog.color = Color(0.35, 0.25, 0.4, 0.22)
+	fog.size = Vector2(700, 960)
+	region.add_child(fog)
+	_build_region_content(region, "heart_of_silence")
+	_spawn_npc_in(region, "witness_heart", Vector2(300, 380))
+	var content: Dictionary = DataDB.get_record("region_content", "heart_of_silence")
+	if content.has("altar"):
+		var altar := Altar.new()
+		altar.position = Vector2(content["altar"][0], content["altar"][1])
+		region.add_child(altar)
+
 func _build_region_content(region: Node2D, region_id: String) -> void:
 	var content: Dictionary = DataDB.get_record("region_content", region_id)
 	for node_data in content.get("resource_nodes", []):
@@ -249,7 +277,7 @@ func _build_region_content(region: Node2D, region_id: String) -> void:
 
 func _build_portals() -> void:
 	# بوابة متبادلة بين كل منطقتين متجاورتين على السلسلة
-	var chain := ["homestead", "village_silence", "hanging_forest", "marsh_salt", "cold_peaks"]
+	var chain := ["homestead", "village_silence", "hanging_forest", "marsh_salt", "cold_peaks", "heart_of_silence"]
 	for i in range(chain.size() - 1):
 		var a: String = chain[i]
 		var b: String = chain[i + 1]

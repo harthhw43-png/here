@@ -135,8 +135,16 @@ func _on_chapter_entered(ch: int) -> void:
 		4:
 			EventBus.notification.emit("الفصل الرابع: الاختيار", "أنت تعرف الآن. ماذا ستفعل؟", "story")
 			QuestSystem.start_quest("q_final_choice")
+			QuestSystem.start_quest("q_heart_key")
 		5:
-			pass
+			EventBus.notification.emit("الفصل الخامس: القلب", "بوابة جديدة فُتحت وراء القمم. الأرض تنبض هناك.", "story")
+			QuestSystem.start_quest("q_heart_walk")
+		6:
+			EventBus.notification.emit("الفصل السادس: الحصاد الثاني", "الشاهد يريد أن يخبرك بالباقي.", "story")
+			QuestSystem.start_quest("q_last_truth")
+		7:
+			EventBus.notification.emit("الفصل السابع: الصمت الجديد", "أنت تعرف كل شيء الآن. ما تبقى ليس معرفة — إنه قرار.", "mystery")
+			GameState.set_flag("new_silence", true)
 
 func to_save() -> Dictionary:
 	return {"visit_counts": visit_counts}

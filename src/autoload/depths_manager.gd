@@ -116,7 +116,11 @@ func _generate_floor(floor_num: int) -> Dictionary:
 
 func _roll_enemies(floor_num: int) -> Array:
 	var n := clampi(1 + floor_num / 2, 1, 5)
-	var pool := DataDB.ids("depth_enemies")
+	var pool: Array = []
+	for id in DataDB.ids("depth_enemies"):
+		# أعداء الأعماق السفلى لا يظهرون في الطوابق العليا (min_floor في البيانات)
+		if floor_num >= int(DataDB.get_record("depth_enemies", id).get("min_floor", 1)):
+			pool.append(id)
 	if pool.is_empty():
 		return []
 	var out := []
@@ -180,6 +184,7 @@ func fight_enemy(enemy_id: String) -> Dictionary:
 	var won := enemy_hp <= 0.0
 	if won:
 		rooms[current_room]["cleared"] = true
+		EventBus.enemy_defeated.emit(enemy_id)
 		# غنائم
 		for item in e.get("loot", {}):
 			var amt := int(e["loot"][item])

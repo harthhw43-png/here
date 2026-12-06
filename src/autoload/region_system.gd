@@ -54,7 +54,7 @@ func travel(region_id: String) -> bool:
 
 ## تحسين الأداء: هل تُعرض هذه المنطقة؟ (الحالية أو جار مباشر)
 func is_visible(region_id: String) -> bool:
-	var visible_chain := ["homestead", "village_silence", "hanging_forest", "marsh_salt", "cold_peaks"]
+	var visible_chain := ["homestead", "village_silence", "hanging_forest", "marsh_salt", "cold_peaks", "heart_of_silence"]
 	var idx := visible_chain.find(current_region)
 	if idx == -1:
 		return true

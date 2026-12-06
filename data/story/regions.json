@@ -93,5 +93,21 @@
 			300
 		],
 		"hunt_zone": "marsh_salt"
+	},
+	"heart_of_silence": {
+		"name_ar": "قلب الصمت",
+		"req_chapter": 5,
+		"req_flags": {
+			"chapter_5": true,
+			"cipher_complete": true
+		},
+		"desc_ar": "حيث سقط القلب الأول. الأرض هنا تنبض بإيقاع واحد، والصمت ليس فراغاً بل حضور.",
+		"locked_hint_ar": "لا يدخله إلا من بلغ الفصل الخامس وفكّ التسعة كاملة.",
+		"world_x": 7000,
+		"spawn": [
+			100,
+			300
+		],
+		"hunt_zone": "marsh_salt"
 	}
 }

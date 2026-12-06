@@ -18,5 +18,20 @@
 		"name_ar": "حارس المنشأة", "hp": 34, "dmg": 16,
 		"loot": {"depth_crystal": 3},
 		"desc_ar": "ليس وحشاً. شخص ما لبس ما لا يُلبس."
+	},
+	"silent_choir": {
+		"name_ar": "جوقة الصامتين", "hp": 26, "dmg": 13, "min_floor": 6,
+		"loot": {"depth_crystal": 2, "heart_shard": 1},
+		"desc_ar": "أجساد كثيرة تتحرك بإيقاع واحد. لا تغني — تنبض."
+	},
+	"field_witness": {
+		"name_ar": "شاهد الحقول", "hp": 30, "dmg": 14, "min_floor": 8,
+		"loot": {"heart_shard": 1, "depth_crystal": 2},
+		"desc_ar": "يرتدي قبعات قشّ مزارعين. يحمل دفتراً لا يفتحه."
+	},
+	"heart_warden": {
+		"name_ar": "حارس القلب", "hp": 45, "dmg": 19, "min_floor": 10,
+		"loot": {"heart_shard": 3},
+		"desc_ar": "يقف حيث بدأ كل شيء. يحرس النبض — أو يحميه منك."
 	}
 }
