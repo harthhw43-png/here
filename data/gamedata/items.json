@@ -1,28 +1,168 @@
 {
-	"feed_basic": {"name_ar": "علف عادي", "kind": "feed", "price": 10, "desc_ar": "كيس علف. يكفي حيواناً واحداً ليوم."},
-	"seed_turnip": {"name_ar": "بذور لُفت", "kind": "seed", "crop_id": "turnip", "price": 12, "desc_ar": "بذور سريعة النمو. أول محصول لك."},
-	"seed_wheat": {"name_ar": "بذور حنطة", "kind": "seed", "crop_id": "wheat", "price": 20, "desc_ar": "حنطة القرية. تدوم طويلاً في المخزن."},
-	"seed_moonroot": {"name_ar": "بذور جذر القمر", "kind": "seed", "crop_id": "moonroot", "price": 45, "desc_ar": "بذرة غريبة. لا أحد يتذكر من باعها لأول مرة."},
-	"turnip": {"name_ar": "لُفت", "kind": "crop_product", "price": 30, "desc_ar": "محصول التواضع."},
-	"wheat": {"name_ar": "حزمة حنطة", "kind": "crop_product", "price": 48, "desc_ar": "أساس خبز القرية."},
-	"moonroot": {"name_ar": "جذر قمر", "kind": "crop_product", "price": 110, "desc_ar": "يتوهج قليلاً في الظلام. لا تسأل لماذا."},
-	"egg_common": {"name_ar": "بيضة عادية", "kind": "product", "price": 22, "desc_ar": "بيضة دجاج."},
-	"milk_common": {"name_ar": "حليب", "kind": "product", "price": 38, "desc_ar": "حليب بقرة. طبقاته تستقر بغرابة إذا تركته."},
-	"wool_common": {"name_ar": "صوف", "kind": "product", "price": 55, "desc_ar": "صوف دافئ."},
-	"fish_river": {"name_ar": "سمك النهر", "kind": "product", "price": 40, "desc_ar": "سمكة شائعة من نهر القرية."},
-	"fish_moon": {"name_ar": "سمك القمر", "kind": "product", "price": 160, "desc_ar": "لا يُصاد إلا ليلآً. عيناه صغيرتان جداً."},
-	"fertilizer_basic": {"name_ar": "سماد عادي", "kind": "fertilizer", "price": 35, "desc_ar": "يزيد الغلة بواحد."},
-	"bucket_empty": {"name_ar": "دلو فارغ", "kind": "tool_item", "price": 30, "desc_ar": "دلو حديد."},
-	"bucket_water": {"name_ar": "دلو ماء", "kind": "tool_item", "price": 0, "desc_ar": "ماء البئر. ثقيل."},
-	"rope_coil": {"name_ar": "خيط حبل", "kind": "material", "price": 15, "desc_ar": "خيط قوي."},
-	"old_radio_part": {"name_ar": "قطعة راديو قديمة", "kind": "material", "price": 0, "desc_ar": "موجودة داخل حظيرة قديمة. لا تعمل بعد."},
-	"well_record_page": {"name_ar": "صفحة سجل البئر", "kind": "story_item", "price": 0, "desc_ar": "«...المزارع الرابع انتهى في الخريف...»"},
-	"depth_bone": {"name_ar": "عظم عميق", "kind": "material", "price": 25, "desc_ar": "عظم طويل جداً. ليس عظمة دجاج."},
-	"depth_crystal": {"name_ar": "بلورة عمق", "kind": "material", "price": 90, "desc_ar": "تردد صوتها يعادل طنين الإذاعة."},
-	"tool_hoe": {"name_ar": "المعول", "kind": "tool", "price": 0, "desc_ar": "يحرث التربة."},
-	"tool_can": {"name_ar": "مرشة السقي", "kind": "tool", "price": 0, "desc_ar": "يسقي خلية واحدة."},
-	"tool_rod": {"name_ar": "صنارة", "kind": "tool", "price": 0, "desc_ar": "صيد النهر."},
-	"tool_bells": {"name_ar": "أجراس الليل", "kind": "tool", "price": 0, "desc_ar": "ثلاثة أجراس. نمط صوتي للصيد الليلي — وربما لأكثر."},
-	"tool_knife": {"name_ar": "سكين الحصاد", "kind": "tool", "price": 0, "desc_ar": "يحصد ويقطع."},
-	"scythe_basic": {"name_ar": "منجل بسيط", "kind": "weapon", "price": 0, "desc_ar": "سلاحك الأول في العمق."}
+	"feed_basic": {
+		"name_ar": "علف عادي",
+		"kind": "feed",
+		"price": 10,
+		"desc_ar": "كيس علف. يكفي حيواناً واحداً ليوم."
+	},
+	"seed_turnip": {
+		"name_ar": "بذور لُفت",
+		"kind": "seed",
+		"crop_id": "turnip",
+		"price": 12,
+		"desc_ar": "بذور سريعة النمو. أول محصول لك."
+	},
+	"seed_wheat": {
+		"name_ar": "بذور حنطة",
+		"kind": "seed",
+		"crop_id": "wheat",
+		"price": 20,
+		"desc_ar": "حنطة القرية. تدوم طويلاً في المخزن."
+	},
+	"seed_moonroot": {
+		"name_ar": "بذور جذر القمر",
+		"kind": "seed",
+		"crop_id": "moonroot",
+		"price": 45,
+		"desc_ar": "بذرة غريبة. لا أحد يتذكر من باعها لأول مرة."
+	},
+	"turnip": {
+		"name_ar": "لُفت",
+		"kind": "crop_product",
+		"price": 30,
+		"desc_ar": "محصول التواضع.",
+		"energy": 15
+	},
+	"wheat": {
+		"name_ar": "حزمة حنطة",
+		"kind": "crop_product",
+		"price": 48,
+		"desc_ar": "أساس خبز القرية.",
+		"energy": 22
+	},
+	"moonroot": {
+		"name_ar": "جذر قمر",
+		"kind": "crop_product",
+		"price": 110,
+		"desc_ar": "يتوهج قليلاً في الظلام. لا تسأل لماذا.",
+		"energy": 40
+	},
+	"egg_common": {
+		"name_ar": "بيضة عادية",
+		"kind": "product",
+		"price": 22,
+		"desc_ar": "بيضة دجاج.",
+		"energy": 10
+	},
+	"milk_common": {
+		"name_ar": "حليب",
+		"kind": "product",
+		"price": 38,
+		"desc_ar": "حليب بقرة. طبقاته تستقر بغرابة إذا تركته.",
+		"energy": 18
+	},
+	"wool_common": {
+		"name_ar": "صوف",
+		"kind": "product",
+		"price": 55,
+		"desc_ar": "صوف دافئ."
+	},
+	"fish_river": {
+		"name_ar": "سمك النهر",
+		"kind": "product",
+		"price": 40,
+		"desc_ar": "سمكة شائعة من نهر القرية.",
+		"energy": 25
+	},
+	"fish_moon": {
+		"name_ar": "سمك القمر",
+		"kind": "product",
+		"price": 160,
+		"desc_ar": "لا يُصاد إلا ليلآً. عيناه صغيرتان جداً.",
+		"energy": 60
+	},
+	"fertilizer_basic": {
+		"name_ar": "سماد عادي",
+		"kind": "fertilizer",
+		"price": 35,
+		"desc_ar": "يزيد الغلة بواحد."
+	},
+	"bucket_empty": {
+		"name_ar": "دلو فارغ",
+		"kind": "tool_item",
+		"price": 30,
+		"desc_ar": "دلو حديد."
+	},
+	"bucket_water": {
+		"name_ar": "دلو ماء",
+		"kind": "tool_item",
+		"price": 0,
+		"desc_ar": "ماء البئر. ثقيل."
+	},
+	"rope_coil": {
+		"name_ar": "خيط حبل",
+		"kind": "material",
+		"price": 15,
+		"desc_ar": "خيط قوي."
+	},
+	"old_radio_part": {
+		"name_ar": "قطعة راديو قديمة",
+		"kind": "material",
+		"price": 0,
+		"desc_ar": "موجودة داخل حظيرة قديمة. لا تعمل بعد."
+	},
+	"well_record_page": {
+		"name_ar": "صفحة سجل البئر",
+		"kind": "story_item",
+		"price": 0,
+		"desc_ar": "«...المزارع الرابع انتهى في الخريف...»"
+	},
+	"depth_bone": {
+		"name_ar": "عظم عميق",
+		"kind": "material",
+		"price": 25,
+		"desc_ar": "عظم طويل جداً. ليس عظمة دجاج."
+	},
+	"depth_crystal": {
+		"name_ar": "بلورة عمق",
+		"kind": "material",
+		"price": 90,
+		"desc_ar": "تردد صوتها يعادل طنين الإذاعة."
+	},
+	"tool_hoe": {
+		"name_ar": "المعول",
+		"kind": "tool",
+		"price": 0,
+		"desc_ar": "يحرث التربة."
+	},
+	"tool_can": {
+		"name_ar": "مرشة السقي",
+		"kind": "tool",
+		"price": 0,
+		"desc_ar": "يسقي خلية واحدة."
+	},
+	"tool_rod": {
+		"name_ar": "صنارة",
+		"kind": "tool",
+		"price": 0,
+		"desc_ar": "صيد النهر."
+	},
+	"tool_bells": {
+		"name_ar": "أجراس الليل",
+		"kind": "tool",
+		"price": 0,
+		"desc_ar": "ثلاثة أجراس. نمط صوتي للصيد الليلي — وربما لأكثر."
+	},
+	"tool_knife": {
+		"name_ar": "سكين الحصاد",
+		"kind": "tool",
+		"price": 0,
+		"desc_ar": "يحصد ويقطع."
+	},
+	"scythe_basic": {
+		"name_ar": "منجل بسيط",
+		"kind": "weapon",
+		"price": 0,
+		"desc_ar": "سلاحك الأول في العمق."
+	}
 }

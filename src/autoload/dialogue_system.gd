@@ -126,6 +126,7 @@ func _on_chapter_entered(ch: int) -> void:
 		2:
 			EventBus.notification.emit("الفصل الثاني: التشقق", "الجيران يردون بنفس العبارات. الحيوانات تلاحظ.", "story")
 			GameState.set_flag("village_gate_open", true)
+			GameState.set_flag("well_echo_ready", true)
 			QuestSystem.start_quest("q_well_records")
 		3:
 			EventBus.notification.emit("الفصل الثالث: الحقيقة", "المنشأة أسفل العمق تنتظرك.", "story")

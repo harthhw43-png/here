@@ -1,20 +1,28 @@
 extends CanvasLayer
-## HUD — نظيف للغاية: طاقة، صحة، ساعة/موسم، أداة حالية، أزرار لمس.
-## يتبدل كلياً بين وضعي النهار والعمق.
+## HUD — نظيف للغاية في النهار؛ واجهات وضع العمق الصاخبة ليلال.
+## يتضمن: أشرطة الحالة، الساعة، الأداة، عصا لمس + أزرار أندرويد،
+## واجهة الصيد (الشد)، أجراس الليل، وتنقل غرف العمق.
+
+const TouchJoystick := preload("res://src/ui/touch_joystick.gd")
 
 var energy_bar: ProgressBar
 var hp_bar: ProgressBar
 var clock_label: Label
 var tool_label: Label
-var depth_panel: Control
-var mode_label: Label
+
+# واجهات سياقية
+var fishing_panel: PanelContainer
+var tension_bar: ProgressBar
+var fish_hp_bar: ProgressBar
+var bells_panel: PanelContainer
+var bells_progress: Label
+var depth_nav: VBoxContainer
+var touch_root: Control
 
 func _ready() -> void:
 	layer = 10
 	_build()
 	EventBus.ui_mode_requested.connect(func(_m): _apply_mode())
-	EventBus.day_started.connect(func(_d, _s): _refresh_clock())
-	TimeSystem.clock_changed.connect(func(_h): _refresh_clock())
 	InventorySystem.inventory_changed.connect(func(_i, _a): _refresh_tool())
 	DepthsManager.run_state_changed.connect(_refresh_depth)
 
@@ -25,66 +33,136 @@ func _build() -> void:
 	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(root)
 
-	# أعلى يمين: الساعة والموسم (RTL)
+	# أعلى يمين: الساعة والموسم
 	var top_panel := UIManager.make_panel()
 	top_panel.set_anchors_preset(Control.PRESET_TOP_RIGHT)
-	top_panel.position = Vector2(-240, 10)
-	top_panel.custom_minimum_size = Vector2(228, 0)
+	top_panel.position = Vector2(-250, 10)
+	top_panel.custom_minimum_size = Vector2(238, 0)
 	root.add_child(top_panel)
 	var top_vb := VBoxContainer.new()
 	top_panel.add_child(top_vb)
 	clock_label = UIManager.make_label("اليوم 1 — 6:00 صباحاً", 17)
 	top_vb.add_child(clock_label)
 	var season_label := UIManager.make_label("موسم الحرث — السنة 1", 13, "info")
-	season_label.name = "SeasonLabel"
 	top_vb.add_child(season_label)
+	var money_label := UIManager.make_label("المال: 50", 13, "good")
+	top_vb.add_child(money_label)
 
 	# أسفل يمين: الطاقة والصحة
 	var bars_panel := UIManager.make_panel()
 	bars_panel.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
-	bars_panel.position = Vector2(-240, -110)
-	bars_panel.custom_minimum_size = Vector2(228, 90)
+	bars_panel.position = Vector2(-250, -120)
+	bars_panel.custom_minimum_size = Vector2(238, 96)
 	root.add_child(bars_panel)
 	var bars_vb := VBoxContainer.new()
 	bars_panel.add_child(bars_vb)
-	energy_bar = _make_bar(Color("d8b24a"))
-	hp_bar = _make_bar(Color("c05a3a"))
 	bars_vb.add_child(UIManager.make_label("الطاقة", 13))
+	energy_bar = _make_bar(Color("d8b24a"))
 	bars_vb.add_child(energy_bar)
 	bars_vb.add_child(UIManager.make_label("الصحة", 13))
+	hp_bar = _make_bar(Color("c05a3a"))
 	bars_vb.add_child(hp_bar)
 
-	# أسفل يسار: الأداة الحالية
+	# أعلى يسار: الأداة الحالية
 	var tool_panel := UIManager.make_panel()
-	tool_panel.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
-	tool_panel.position = Vector2(10, -60)
-	tool_panel.custom_minimum_size = Vector2(180, 0)
+	tool_panel.set_anchors_preset(Control.PRESET_TOP_LEFT)
+	tool_panel.position = Vector2(10, 10)
+	tool_panel.custom_minimum_size = Vector2(190, 0)
 	root.add_child(tool_panel)
 	var tool_vb := VBoxContainer.new()
 	tool_panel.add_child(tool_vb)
 	tool_label = UIManager.make_label("أداة: لا شيء", 15)
 	tool_vb.add_child(tool_label)
-	var hint := UIManager.make_label("Q للتبديل — مسافة للاستخدام", 11, "info")
-	tool_vb.add_child(hint)
 
-	# أزرار لمس (أندرويد)
-	_add_touch_button(root, "دفتر", Vector2(10, 10), func(): UIManager.toggle_journal())
+	# ---------------------------------------------------------------- اللمس
+	touch_root = Control.new()
+	touch_root.set_anchors_preset(Control.PRESET_FULL_RECT)
+	touch_root.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	root.add_child(touch_root)
+	var joystick := TouchJoystick.new()
+	touch_root.add_child(joystick)
+	_touch_button(touch_root, "دفتر", Vector2(10, 60), func(): UIManager.toggle_journal())
+	_touch_button(touch_root, "تفاعل", Vector2(10, -70), func(): _player_call("try_interact"))
+	_touch_button(touch_root, "أداة", Vector2(105, -70), func(): _player_call("use_current_tool"))
+	_touch_button(touch_root, "تبديل", Vector2(200, -70), func(): InventorySystem.cycle_tool())
+	_touch_button(touch_root, "كُل", Vector2(295, -70), func(): _eat_food())
 
-	# لوحة العمق — تظهر فقط أثناء التشغيلة
-	depth_panel = Control.new()
-	depth_panel.set_anchors_preset(Control.PRESET_FULL_RECT)
-	depth_panel.visible = false
-	root.add_child(depth_panel)
-	var depth_vb := VBoxContainer.new()
-	depth_vb.set_anchors_preset(Control.PRESET_TOP_LEFT)
-	depth_vb.position = Vector2(10, 60)
-	depth_panel.add_child(depth_vb)
-	mode_label = UIManager.make_label("", 16, "danger")
-	depth_vb.add_child(mode_label)
-	var depth_hint := UIManager.make_label("العمق — طابق 1", 13, "mystery")
-	depth_vb.add_child(depth_hint)
+	# ---------------------------------------------------------------- الصيد
+	fishing_panel = UIManager.make_panel()
+	fishing_panel.set_anchors_preset(Control.PRESET_CENTER)
+	fishing_panel.custom_minimum_size = Vector2(320, 130)
+	fishing_panel.visible = false
+	root.add_child(fishing_panel)
+	var fish_vb := VBoxContainer.new()
+	fishing_panel.add_child(fish_vb)
+	fish_vb.add_child(UIManager.make_label("شدّ الخيط! ابقَ في المنطقة الآمنة", 15, "accent"))
+	fish_vb.add_child(UIManager.make_label("شد الخيط", 12))
+	tension_bar = _make_bar(Color("6a9aba"))
+	fish_vb.add_child(tension_bar)
+	fish_vb.add_child(UIManager.make_label("السمك", 12))
+	fish_hp_bar = _make_bar(Color("c05a3a"))
+	fish_vb.add_child(fish_hp_bar)
+	var pull_btn := UIManager.make_button("اسحب!", 16)
+	pull_btn.pressed.connect(func(): HuntSystem.pull(0.28))
+	fish_vb.add_child(pull_btn)
+
+	# ---------------------------------------------------------------- الأجراس
+	bells_panel = UIManager.make_panel()
+	bells_panel.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
+	bells_panel.custom_minimum_size = Vector2(340, 110)
+	bells_panel.position = Vector2(-170, -240)
+	bells_panel.visible = false
+	root.add_child(bells_panel)
+	var bells_vb := VBoxContainer.new()
+	bells_panel.add_child(bells_vb)
+	bells_progress = UIManager.make_label("النمط: —", 14, "mystery")
+	bells_vb.add_child(bells_progress)
+	var bells_row := HBoxContainer.new()
+	bells_vb.add_child(bells_row)
+	for i in range(3):
+		var bi := i + 1
+		var bb := UIManager.make_button("جرس %d" % bi, 15)
+		bb.pressed.connect(func():
+			HuntSystem.night_ring(bi)
+			_refresh_bells()
+		)
+		bells_row.add_child(bb)
+
+	# ---------------------------------------------------------------- العمق
+	depth_nav = VBoxContainer.new()
+	depth_nav.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
+	depth_nav.position = Vector2(10, -80)
+	root.add_child(depth_nav)
+
+	# منزلق الزمن (اختبار الإيقاع سريعاً) — يُخفى في الإطلاق
+	var time_panel := UIManager.make_panel()
+	time_panel.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
+	time_panel.position = Vector2(-60, -46)
+	root.add_child(time_panel)
+	var speed_btn := UIManager.make_button("⏩", 15)
+	speed_btn.pressed.connect(func():
+		TimeSystem.time_scale = 3.0 if TimeSystem.time_scale == 1.0 else 1.0
+	)
+	time_panel.add_child(speed_btn)
 
 	_apply_mode()
+
+func _touch_button(parent: Control, text: String, pos: Vector2, action: Callable) -> void:
+	var b := UIManager.make_button(text, 15)
+	b.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
+	b.position = pos
+	b.pressed.connect(action)
+	parent.add_child(b)
+
+func _player_call(method: String) -> void:
+	var p := get_tree().get_first_node_in_group("player")
+	if p != null and p.has_method(method):
+		p.call(method)
+
+func _eat_food() -> void:
+	var p := get_tree().get_first_node_in_group("player")
+	if p != null and p.has_method("eat_food"):
+		p.call("eat_food")
 
 func _make_bar(bar_color: Color) -> ProgressBar:
 	var bar := ProgressBar.new()
@@ -103,37 +181,92 @@ func _make_bar(bar_color: Color) -> ProgressBar:
 	bar.add_theme_stylebox_override("fill", sb_fill)
 	return bar
 
-func _add_touch_button(parent: Control, text: String, pos: Vector2, action: Callable) -> void:
-	var b := UIManager.make_button(text, 15)
-	b.position = pos
-	b.pressed.connect(action)
-	parent.add_child(b)
-
 func _process(_delta: float) -> void:
 	energy_bar.value = GameState.energy_ratio() * 100.0
 	hp_bar.value = (GameState.hp / maxf(GameState.hp_max, 1.0)) * 100.0
 	_refresh_clock()
+	_refresh_fishing()
+	_refresh_bells()
 
 func _refresh_clock() -> void:
 	clock_label.text = "اليوم %d — %s" % [GameState.day, TimeSystem.clock_text()]
-	var season_label := clock_label.get_parent().get_node_or_null("SeasonLabel")
-	if season_label is Label:
-		season_label.text = "موسم %s — السنة %d" % [GameState.season, GameState.year]
 
 func _refresh_tool() -> void:
 	var t := InventorySystem.selected_tool_id()
 	var tool_name: String = DataDB.get_record("items", t).get("name_ar", "لا شيء") if t != "" else "لا شيء"
 	tool_label.text = "أداة: " + tool_name
 
+func _refresh_fishing() -> void:
+	var active := HuntSystem.active_fight
+	fishing_panel.visible = active
+	if active:
+		tension_bar.value = HuntSystem.tension * 100.0
+		fish_hp_bar.value = HuntSystem.fight_hp * 20.0
+
+func _refresh_bells() -> void:
+	bells_panel.visible = HuntSystem.night_active
+	if HuntSystem.night_active:
+		var txt := ""
+		for n in HuntSystem.night_input:
+			txt += str(n) + " "
+		bells_progress.text = "النمط: %s (%d/%d)" % [txt, HuntSystem.night_input.size(), HuntSystem.night_pattern.size()]
+
 func _refresh_depth() -> void:
-	if depth_panel == null:
+	_clear(depth_nav)
+	if not DepthsManager.in_run:
 		return
-	depth_panel.visible = DepthsManager.in_run
-	if DepthsManager.in_run:
-		mode_label.text = "العمق — طابق %d" % DepthsManager.floor_index
+	var room: Dictionary = DepthsManager.rooms.get(DepthsManager.current_room, {})
+	depth_nav.add_child(UIManager.make_label("العمق — طابق %d" % DepthsManager.floor_index, 15, "danger"))
+	# أزرار الغرف المجاورة
+	for edge in room.get("edges", []):
+		var e: Dictionary = DepthsManager.rooms.get(edge, {})
+		var is_exit: bool = int(e.get("type", -1)) == int(DepthsManager.RoomType.EXIT)
+		var is_well: bool = int(e.get("type", -1)) == int(DepthsManager.RoomType.WELL)
+		var label := "المخرج (اشرح)" if is_exit else ("بئر" if is_well else "غرفة")
+		if bool(e.get("visited", false)):
+			label += " ✓"
+		var b := UIManager.make_button("اذهب: " + label, 13)
+		var rid: String = edge
+		b.pressed.connect(func():
+			DepthsManager.move_to_room(rid)
+			_refresh_depth()
+		)
+		depth_nav.add_child(b)
+	# أفعال الغرفة الحالية
+	if int(room.get("type", -1)) == int(DepthsManager.RoomType.COMBAT) and not bool(room.get("cleared", false)):
+		for enemy_id in room.get("content", {}).get("enemies", []):
+			var e_data: Dictionary = DataDB.get_record("depth_enemies", enemy_id)
+			var eid: String = enemy_id
+			var fb := UIManager.make_button("قاتل: " + e_data.get("name_ar", eid), 13)
+			fb.pressed.connect(func():
+				DepthsManager.fight_enemy(eid)
+				_refresh_depth()
+			)
+			depth_nav.add_child(fb)
+	var room_type := int(room.get("type", -1))
+	if room_type == int(DepthsManager.RoomType.WELL):
+		var wb := UIManager.make_button("حصّن الغنائم", 13)
+		wb.pressed.connect(func():
+			DepthsManager.secure_loot()
+			_refresh_depth()
+		)
+		depth_nav.add_child(wb)
+		var rb := UIManager.make_button("اصعد إلى السطح", 13)
+		rb.pressed.connect(func():
+			DepthsManager.retreat()
+		)
+		depth_nav.add_child(rb)
+	elif room_type == int(DepthsManager.RoomType.EXIT) and bool(room.get("cleared", true)):
+		var db := UIManager.make_button("انزل طابقاً", 13)
+		db.pressed.connect(func():
+			DepthsManager.descend()
+			_refresh_depth()
+		)
+		depth_nav.add_child(db)
+
+func _clear(box: Node) -> void:
+	for c in box.get_children():
+		c.queue_free()
 
 func _apply_mode() -> void:
-	# الهوية البصرية للانقسام: في العمق يتغير لون خلفية HUD
-	var c := UIManager.theme_color("panel")
-	# الأشرطة تتلون حسب الوضع — يكفي تغيير قيم البارز هنا
 	pass

@@ -31,6 +31,8 @@ func add_xp(tree_id: String, amount: float) -> void:
 	while tree_xp_value(tree_id) >= XP_PER_LEVEL:
 		tree_xp[tree_id] -= XP_PER_LEVEL
 		tree_levels[tree_id] = tree_level(tree_id) + 1
+		# كل مستوى يمنح نقطة فتح واحدة
+		tree_levels[tree_id + "_points"] = points(tree_id) + 1
 		leveled = true
 		EventBus.level_up.emit(tree_id, tree_level(tree_id))
 	if leveled:
@@ -87,7 +89,18 @@ func unlock(tree_id: String, node_id: String) -> bool:
 	return true
 
 func points(tree_id: String) -> int:
-	return int(tree_levels.get(tree_id + "_points", 1))
+	return int(tree_levels.get(tree_id + "_points", 0))
+
+## فتح قسري عبر مكافأة مهمة — المهمة هي المرجع، لا النقاط
+func force_unlock(tree_id: String, node_id: String) -> void:
+	if is_unlocked(tree_id, node_id):
+		return
+	if not unlocked_nodes.has(tree_id):
+		unlocked_nodes[tree_id] = []
+	unlocked_nodes[tree_id].append(node_id)
+	_apply_node_effects(node_id)
+	EventBus.node_unlocked.emit(tree_id, node_id)
+	points_changed.emit(tree_id)
 
 func spend_points_silent(tree_id: String, amount: int) -> void:
 	tree_levels[tree_id + "_points"] = max(0, points(tree_id) - amount)

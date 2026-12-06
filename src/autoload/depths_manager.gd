@@ -45,6 +45,7 @@ func start_run() -> bool:
 	current_room = _entry_room()
 	GameState.mode = "depths"
 	GameState.stats["depths_runs"] += 1
+	GameState.set_flag("depths_visited", true)
 	EventBus.depth_run_started.emit(floor_index, run_seed)
 	EventBus.ui_mode_requested.emit("depths")
 	run_state_changed.emit()
@@ -223,6 +224,7 @@ func descend() -> bool:
 	rooms = _generate_floor(floor_index)
 	current_room = _entry_room()
 	GameState.stats["depths_best_floor"] = maxi(GameState.stats["depths_best_floor"], floor_index)
+	EventBus.depth_floor_reached.emit(floor_index)
 	run_state_changed.emit()
 	return true
 
@@ -275,6 +277,13 @@ func _end_run(result: String) -> void:
 		"result": result, "floor": floor_index,
 		"loot": secured_loot, "pages": story_pages_found.duplicate(),
 	}
+	# الحبكة التنفيذية: الخروج من العمق بلوحة قصوية يدفع الفصول
+	var pages_found: Array = summary["pages"]
+	if result == "escaped" and not pages_found.is_empty():
+		if GameState.chapter == 1:
+			DialogueSystem.advance_chapter(2)
+		elif GameState.chapter == 2 and pages_found.size() >= 4:
+			DialogueSystem.advance_chapter(3)
 	story_pages_found = []
 	GameState.mode = "farm"
 	EventBus.depth_run_ended.emit(result, summary)

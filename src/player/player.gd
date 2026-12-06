@@ -12,7 +12,10 @@ var can_move: bool = true
 
 @onready var interact_area: Area2D = null
 
+const TouchJoystick := preload("res://src/ui/touch_joystick.gd")
+
 func _ready() -> void:
+	add_to_group("player")
 	_build_visuals()
 	_build_interact_area()
 
@@ -52,6 +55,8 @@ func _physics_process(delta: float) -> void:
 		move_and_slide()
 		return
 	var dir := Input.get_vector("move_left", "move_right", "move_up", "move_down")
+	if TouchJoystick.vector.length() > 0.15:
+		dir = TouchJoystick.vector
 	velocity = dir * SPEED
 	if dir != Vector2.ZERO:
 		facing = dir.normalized()
@@ -91,9 +96,13 @@ func try_interact() -> void:
 func use_current_tool() -> void:
 	if tool_cooldown > 0.0:
 		return
+	# مواجهة السمك الجارية: زر الأداة يسحب الخيط
+	if HuntSystem.active_fight:
+		HuntSystem.pull(0.28)
+		return
 	var tool_id := InventorySystem.selected_tool_id()
 	if tool_id == "":
-		EventBus.notification.emit("بلا أداة", "افتح شجرة الحرفة أولأداة لك.", "info")
+		EventBus.notification.emit("بلا أداة", "افتح شجرة الحرفة لأول أداة لك.", "info")
 		return
 	tool_cooldown = 0.35
 	if not GameState.spend_energy(TOOL_ENERGY):
@@ -103,6 +112,19 @@ func use_current_tool() -> void:
 		target.apply_tool(tool_id, self)
 	else:
 		apply_tool_to_ground(tool_id)
+
+## الأكل: أول منتج محصول قابل للأكل في المخزون يستعيد الطاقة
+func eat_food() -> void:
+	for item_id in DataDB.ids("items"):
+		var item: Dictionary = DataDB.get_record("items", item_id)
+		var food_energy := int(item.get("energy", 0))
+		if food_energy > 0 and InventorySystem.has_item(item_id, 1):
+			InventorySystem.remove_item(item_id, 1)
+			GameState.restore_energy(float(food_energy))
+			GameState.heal_player(float(food_energy) * 0.3)
+			EventBus.notification.emit("أكلت", item.get("name_ar", item_id) + " — طاقة +%d" % food_energy, "good")
+			return
+	EventBus.notification.emit("لا أكل", "لا شيء صالح للأكل في الحقيبة. احصد أو اشترِ.", "warn")
 
 ## الأدوات الأرضية: تُطبّق على الخلية الأقرب في اتجاه النظر
 func target_cell() -> Vector2i:

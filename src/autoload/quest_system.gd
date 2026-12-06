@@ -7,6 +7,40 @@ signal quests_changed()
 var active_quests: Dictionary = {}   # quest_id -> { objectives: {obj_id: progress}, state: String }
 var completed_quests: Array[String] = []
 
+func _ready() -> void:
+	_event_links()
+
+## الحبكة التنفيذية: كل هدف مهمة مربوط بحدث لعب عبر بيانات المهمة.
+## صيغة الربط: "اسم_الإشارة" أو "اسم_الإشارة:معامل"
+func _event_links() -> void:
+	EventBus.soil_tilled.connect(func(_c): _route_event("soil_tilled"))
+	EventBus.crop_planted.connect(func(_c, _i): _route_event("crop_planted"))
+	EventBus.crop_harvested.connect(func(_c, _i, _y): _route_event("crop_harvested"))
+	EventBus.animal_fed.connect(func(_a): _route_event("animal_fed"))
+	EventBus.egg_laid.connect(func(_a, _e): _route_event("egg_laid"))
+	EventBus.item_gained.connect(func(item_id, _a): _route_event("item_gained:" + item_id))
+	EventBus.lore_page_found.connect(func(page_id): _route_event("lore_page_found:" + page_id))
+	EventBus.node_unlocked.connect(func(_t, node_id): _route_event("node_unlocked:" + node_id))
+	EventBus.cipher_complete.connect(func(): _route_event("cipher_complete"))
+	EventBus.depth_run_started.connect(func(_f, _s): _route_event("depth_run_started"))
+	EventBus.depth_floor_reached.connect(func(f: int): _route_event("depth_floor:" + str(f)))
+
+func _route_event(event_key: String) -> void:
+	for quest_id in active_quests:
+		var q: Dictionary = DataDB.get_record("quests", quest_id)
+		for obj_id in q.get("objectives", {}):
+			var obj: Dictionary = q["objectives"][obj_id]
+			var obj_event: String = obj.get("event", "")
+			if obj_event == "":
+				continue
+			if obj_event == event_key:
+				progress_quest(quest_id, obj_id, 1)
+			elif obj_event == "lore_page_found:*" and event_key.begins_with("lore_page_found:"):
+				progress_quest(quest_id, obj_id, 1)
+			elif obj_event.begins_with("depth_floor:") and event_key.begins_with("depth_floor:"):
+				if int(event_key.split(":")[1]) >= int(obj_event.split(":")[1]):
+					progress_quest(quest_id, obj_id, 1)
+
 func start_quest(quest_id: String) -> void:
 	if active_quests.has(quest_id) or quest_id in completed_quests:
 		return
@@ -63,8 +97,7 @@ func complete_quest(quest_id: String) -> void:
 	if rewards.has("unlock_node"):
 		var node_id: String = rewards["unlock_node"]
 		var tree_id := _tree_of_node(node_id)
-		if not ProgressionSystem.is_unlocked(tree_id, node_id):
-			ProgressionSystem.unlock(tree_id, node_id)
+		ProgressionSystem.force_unlock(tree_id, node_id)
 	if rewards.has("advance_chapter"):
 		DialogueSystem.advance_chapter(int(rewards["advance_chapter"]))
 	active_quests.erase(quest_id)

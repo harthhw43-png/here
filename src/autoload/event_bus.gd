@@ -63,6 +63,7 @@ signal quest_completed(quest_id: String, rewards: Dictionary)
 # ---------------------------------------------------------------- العمق (الروغلايك)
 signal depth_run_started(floor_index: int, seed: int)
 signal depth_floor_generated(floor_index: int, room_count: int)
+signal depth_floor_reached(floor_index: int)
 signal depth_run_ended(result: String, summary: Dictionary) # escaped | died | retreated
 signal boon_offered(boon_ids: Array)
 signal boon_taken(boon_id: String)

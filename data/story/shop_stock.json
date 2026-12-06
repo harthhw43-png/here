@@ -1,0 +1,14 @@
+{
+	"village_shop": {
+		"name_ar": "متجر القرية",
+		"stock": {
+			"feed_basic": {"daily": 8},
+			"seed_turnip": {"daily": 6},
+			"seed_wheat": {"daily": 4},
+			"fertilizer_basic": {"daily": 3},
+			"bucket_empty": {"daily": 1},
+			"rope_coil": {"daily": 3},
+			"seed_moonroot": {"daily": 2, "req_flag": "chapter_1"}
+		}
+	}
+}
