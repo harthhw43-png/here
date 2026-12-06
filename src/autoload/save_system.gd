@@ -27,6 +27,7 @@ func save_game(slot: int = 1) -> bool:
 		"dialogue": DialogueSystem.to_save(),
 		"quests": QuestSystem.to_save(),
 		"depths": DepthsManager.to_save(),
+		"region": RegionSystem.to_save(),
 	}
 	var f := FileAccess.open(save_slot_path(slot), FileAccess.WRITE)
 	if f == null:
@@ -55,6 +56,10 @@ func load_game(slot: int = 1) -> bool:
 	DialogueSystem.from_save(parsed.get("dialogue", {}))
 	QuestSystem.from_save(parsed.get("quests", {}))
 	DepthsManager.from_save(parsed.get("depths", {}))
+	RegionSystem.from_save(parsed.get("region", {}))
+	var reg: Dictionary = DataDB.get_record("regions", RegionSystem.current_region)
+	if reg.has("hunt_zone"):
+		HuntSystem.set_zone(reg["hunt_zone"])
 	EventBus.game_loaded.emit(slot)
 	return true
 

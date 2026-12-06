@@ -20,6 +20,7 @@ func _ready() -> void:
 	_test_shop()
 	_test_story_flow()
 	_test_full_cipher_chain()
+	_test_regions()
 	_test_save_load()
 	print("=== النتيجة: %d فحص، %d فشل ===" % [checks, failures.size()])
 	for f in failures:
@@ -326,6 +327,89 @@ func _test_full_cipher_chain() -> void:
 	EndingsSystem.choose_ending("ending_fields")
 	check(GameState.ending_id == "ending_fields", "النهاية سُجّلت: الحقول")
 	check(GameState.flag("game_finished"), "اللعبة اكتملت")
+
+## ---------------------------------------------------------------- المناطق والخريطة (M3)
+func _test_regions() -> void:
+	print("-- المناطق والخريطة")
+	# تصفية نظيفة
+	RegionSystem.current_region = "homestead"
+	GameState.chapter = 0
+	GameState.story_flags.clear()
+
+	# البوابة: المستنقع مغلق قبل الفصل الثاني
+	check(RegionSystem.is_unlocked("homestead"), "المزرعة مفتوحة منذ البداية")
+	check(not RegionSystem.is_unlocked("marsh_salt"), "المستنقع مغلق قبل الفصل 2")
+	check(not RegionSystem.block_reason("marsh_salt").is_empty(), "سبب الإغلاق مذكور للاعب")
+	var moved := RegionSystem.travel("marsh_salt")
+	check(not moved, "السفر مرفوض للمستنقع المقفل")
+	check(RegionSystem.current_region == "homestead", "الموقع لم يتغير بعد الرفض")
+
+	# الرؤية: الجار فقط يُعرض (تحسين أداء أندرويد)
+	check(RegionSystem.is_visible("village_silence"), "الجيران يُعرضون")
+	check(not RegionSystem.is_visible("cold_peaks"), "المناطق البعيدة تُخفى")
+
+	# القريّة: تحتاج الفصل الأول
+	check(not RegionSystem.is_unlocked("village_silence"), "القريّة مغلقة قبل الفصل 1")
+	GameState.chapter = 1
+	GameState.set_flag("chapter_1")
+	check(RegionSystem.is_unlocked("village_silence"), "القريّة تُفتح في الفصل 1")
+	check(RegionSystem.travel("village_silence"), "الوصول إلى القريّة نجح")
+	check(HuntSystem.current_zone == "river_village", "منطقة الصيد تحدّثت للنهر")
+
+	# الغابة: تحتاج بوابة القريّة
+	check(not RegionSystem.is_unlocked("hanging_forest"), "الغابة مغلقة دون بوابة القريّة")
+	GameState.set_flag("village_gate_open")
+	check(RegionSystem.is_unlocked("hanging_forest"), "الغابة تُفتح بالبوابة")
+	check(RegionSystem.travel("hanging_forest"), "الوصول إلى الغابة نجح")
+
+	# المستنقع في الفصل 2: تغيّر منطقة الصيد إلى الملح
+	GameState.chapter = 2
+	GameState.set_flag("chapter_2")
+	check(RegionSystem.travel("marsh_salt"), "الوصول إلى المستنقع نجح في الفصل 2")
+	check(HuntSystem.current_zone == "marsh_salt", "منطقة الصيد تحدّثت للمستنقع المالح")
+
+	# عقدة موارد: حصاد يوماً + عودة مع الشمس
+	var node := preload("res://src/actors/resource_node.gd").new()
+	node.setup("forage_bush", "berry", 2, "توت")
+	add_child(node)
+	check(node.available_today == 2, "عقدة المورد بدأت بحصتها اليومية")
+	var before := InventorySystem.count("berry")
+	node.interact_with(null)
+	node.interact_with(null)
+	check(InventorySystem.count("berry") == before + 2, "جمع حصة اليوم كاملة")
+	check(node.available_today == 0, "الحصة اليومية نفدت")
+	node.interact_with(null)
+	check(InventorySystem.count("berry") == before + 2, "لا حصاد بعد النفاد")
+	node.on_new_day()
+	check(node.available_today == 2, "الموارد تعود مع يوم جديد")
+	node.queue_free()
+
+	# المذبح: يرفض بلا الجاهزية النهائية، وينتقل للفصل 5 بها
+	var altar := preload("res://src/actors/altar.gd").new()
+	add_child(altar)
+	GameState.chapter = 4
+	GameState.ending_id = ""
+	check(GameState.chapter == 4, "الفصل الرابع مضبوط قبل المذبح")
+	altar.interact_with(null)
+	check(GameState.chapter == 4, "المذبح يرفض بلا نهائي جاهز")
+	GameState.set_flag("final_ready")
+	altar.interact_with(null)
+	check(GameState.chapter == 5, "المذبح ينقل للفصل الخامس مع الجاهزية")
+	altar.queue_free()
+
+	# حفظ/تحميل المنطقة الحالية ومنطقة الصيد
+	RegionSystem.current_region = "marsh_salt"
+	SaveSystem.save_game(9)
+	RegionSystem.current_region = "homestead"
+	HuntSystem.set_zone("river_village")
+	SaveSystem.load_game(9)
+	check(RegionSystem.current_region == "marsh_salt", "المنطقة الحالية استُعيدت")
+	check(HuntSystem.current_zone == "marsh_salt", "منطقة الصيد استُعيدت مع المنطقة")
+	SaveSystem.delete_slot(9)
+
+	# إعادة الحالة لحالة الاختبارات التالية
+	RegionSystem.current_region = "homestead"
+	HuntSystem.set_zone("river_village")
 
 func QustSystem_noop() -> void:
 	pass

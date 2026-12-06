@@ -71,6 +71,10 @@ signal weapon_changed(weapon_id: String)
 signal player_damaged(amount: int, hp_left: int)
 signal player_healed(amount: int, hp_left: int)
 
+# ---------------------------------------------------------------- المناطق
+signal region_changed(region_id: String)
+signal travel_blocked(region_id: String, reason: String)
+
 # ---------------------------------------------------------------- عدسات اللغز والنهايات
 signal milk_settled()
 signal well_echo()

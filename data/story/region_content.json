@@ -1,0 +1,29 @@
+{
+	"homestead": {},
+	"village_silence": {},
+	"hanging_forest": {
+		"resource_nodes": [
+			{"type": "beehive", "pos": [150, 200], "item": "honey", "daily": 1, "name_ar": "خلية نحل متدلية"},
+			{"type": "forage_bush", "pos": [320, 240], "item": "berry", "daily": 2, "name_ar": "شجيرة توت برية"},
+			{"type": "forage_bush", "pos": [480, 180], "item": "berry", "daily": 2, "name_ar": "شجيرة توت"},
+			{"type": "forage_bush", "pos": [240, 420], "item": "mushroom", "daily": 1, "name_ar": "عش غابي"},
+			{"type": "wood_pile", "pos": [400, 500], "item": "wood", "daily": 3, "name_ar": "كدس أخشاب"},
+			{"type": "wood_pile", "pos": [560, 380], "item": "wood", "daily": 3, "name_ar": "أخشاب متساقطة"}
+		]
+	},
+	"marsh_salt": {
+		"resource_nodes": [
+			{"type": "salt_flat", "pos": [200, 250], "item": "salt", "daily": 2, "name_ar": "فَتحة ملح"},
+			{"type": "salt_flat", "pos": [450, 420], "item": "salt", "daily": 2, "name_ar": "بِركة ملح"},
+			{"type": "forage_bush", "pos": [340, 550], "item": "mushroom", "daily": 2, "name_ar": "فطر المستنقع"}
+		],
+		"fishing_spot": [300, 650],
+		"fog": true
+	},
+	"cold_peaks": {
+		"resource_nodes": [
+			{"type": "forage_bush", "pos": [260, 200], "item": "mushroom", "daily": 1, "name_ar": "فطر جبلي"}
+		],
+		"altar": [420, 260]
+	}
+}

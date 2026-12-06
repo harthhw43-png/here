@@ -97,17 +97,11 @@ func _render_map() -> void:
 	_add_row("خريطة الأرض", "accent", 18)
 	for region_id in DataDB.ids("regions"):
 		var r: Dictionary = DataDB.get_record("regions", region_id)
-		var unlocked := _region_unlocked(r)
-		_add_row(("✦ " if unlocked else "✖ ") + r.get("name_ar", region_id), "good" if unlocked else "info", 15)
+		var unlocked := RegionSystem.is_unlocked(region_id)
+		var here: bool = RegionSystem.current_region == region_id
+		var tag := " ⟵ أنت هنا" if here else ""
+		_add_row(("✦ " if unlocked else "✖ ") + r.get("name_ar", region_id) + tag, "accent" if here else ("good" if unlocked else "info"), 15)
 		_add_row("   " + (r.get("desc_ar", "") if unlocked else r.get("locked_hint_ar", "مغلق.")), "info", 12)
-
-func _region_unlocked(r: Dictionary) -> bool:
-	if r.has("req_chapter") and GameState.chapter < int(r["req_chapter"]):
-		return false
-	for f in r.get("req_flags", {}):
-		if not bool(GameState.flag(f)):
-			return false
-	return true
 
 ## ---------------------------------------------------------------- اللغز
 func _render_cipher() -> void:

@@ -1,0 +1,8 @@
+{
+	"honey": {"name_ar": "عسل الغابة", "kind": "forage", "price": 45, "energy": 20, "desc_ar": "من خلية متدلية. النحل هنا لا يسعّ أبداً."},
+	"berry": {"name_ar": "توت بري", "kind": "forage", "price": 18, "energy": 8, "desc_ar": "توت غامق. يلطخ الأصابع بلا سبب."},
+	"mushroom": {"name_ar": "فطر غابي", "kind": "forage", "price": 26, "energy": 10, "desc_ar": "ينمو في دوائر. لا تقف داخل الدائرة."},
+	"wood": {"name_ar": "أخشاب", "kind": "material", "price": 12, "desc_ar": "خشب متين للحظائر والأدوات."},
+	"salt": {"name_ar": "ملح المستنقع", "kind": "material", "price": 20, "desc_ar": "ملح خشن. يحفظ السمك ويجرح اليد."},
+	"preserved_fish": {"name_ar": "سمك مملّح", "kind": "product", "price": 95, "energy": 30, "desc_ar": "سمك النهر محفوظ بالملح. يدوم أسبوعاً كاملاً."}
+}
