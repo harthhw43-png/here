@@ -76,7 +76,16 @@ func make_button(text: String, size: int = 18) -> Button:
 	b.add_theme_font_override("font", font)
 	b.add_theme_font_size_override("font_size", int(size * GameState.settings.get("font_scale", 1.0)))
 	b.text_direction = Control.TEXT_DIRECTION_RTL
+	# حجم لمس مريح: أدنى ارتفاع 48 بكسل لكل الأزرار (إرشادات أندرويد)
+	b.custom_minimum_size = Vector2(0, 48)
+	b.pressed.connect(func(): haptic(18))
 	return b
+
+## اهتزاز لمسي قصير — يُحترم إعداد haptics
+func haptic(ms: int = 30) -> void:
+	if not bool(GameState.settings.get("haptics", true)):
+		return
+	Input.vibrate_handheld(ms)
 
 func make_panel(color_key: String = "panel") -> PanelContainer:
 	var p := PanelContainer.new()
@@ -112,10 +121,25 @@ func _show_next_notification() -> void:
 	vb.add_child(make_label(notif["title"], 20, notif["kind"]))
 	vb.add_child(make_label(notif["body"], 15))
 	panel.add_child(vb)
+	# شريط تمييز جانبي بلون النوع (جيد/غموض/خطر/معلومة)
+	var accent := ColorRect.new()
+	accent.color = theme_color(notif["kind"])
+	accent.custom_minimum_size = Vector2(5, 0)
+	panel.add_child(accent)
 	root.add_child(panel)
+	if notif["kind"] in ["good", "mystery", "danger"]:
+		haptic(35)
 	var tw := create_tween()
-	tw.tween_interval(2.6)
-	tw.tween_property(panel, "modulate:a", 0.0, 0.6)
+	# دخول منزلق من الأعلى ثم بقاء ثم خفوت
+	panel.modulate.a = 0.0
+	var target_y := panel.position.y
+	panel.position.y = target_y - 26.0
+	tw.set_parallel(true)
+	tw.tween_property(panel, "modulate:a", 1.0, 0.25)
+	tw.tween_property(panel, "position:y", target_y, 0.25).set_ease(Tween.EASE_OUT)
+	tw.set_parallel(false)
+	tw.tween_interval(2.4)
+	tw.tween_property(panel, "modulate:a", 0.0, 0.5)
 	tw.tween_callback(func():
 		notification_queue.pop_front()
 		panel.queue_free()

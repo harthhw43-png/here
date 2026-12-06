@@ -28,6 +28,29 @@ func tree_xp_value(tree_id: String) -> float:
 func xp_ratio(tree_id: String) -> float:
 	return clampf(tree_xp_value(tree_id) / xp_needed(tree_level(tree_id)), 0.0, 1.0)
 
+## أرقام كلية للعرض في HUD — مجموع الأشجار الخمس
+func total_level() -> int:
+	var s := 0
+	for t in tree_levels:
+		s += int(tree_levels[t])
+	return s
+
+func total_xp() -> int:
+	var s := 0
+	for t in tree_xp:
+		for i in int(tree_levels.get(t, 0)):
+			s += int(xp_needed(i))
+		s += int(tree_xp_value(t))
+	return s
+
+func overall_ratio() -> float:
+	if tree_xp.is_empty():
+		return 0.0
+	var r := 0.0
+	for t in tree_xp:
+		r += xp_ratio(t)
+	return r / tree_xp.size()
+
 func add_xp(tree_id: String, amount: float) -> void:
 	tree_xp[tree_id] = tree_xp_value(tree_id) + amount
 	var leveled := false

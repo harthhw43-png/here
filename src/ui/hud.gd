@@ -4,11 +4,16 @@ extends CanvasLayer
 ## واجهة الصيد (الشد)، أجراس الليل، وتنقل غرف العمق.
 
 const TouchJoystick := preload("res://src/ui/touch_joystick.gd")
+const AssetDB = preload("res://src/gfx/asset_db.gd")
 
 var energy_bar: ProgressBar
 var hp_bar: ProgressBar
+var xp_bar: ProgressBar
 var clock_label: Label
+var level_label: Label
+var quest_label: Label
 var tool_label: Label
+var tool_icon: TextureRect
 
 # واجهات سياقية
 var fishing_panel: PanelContainer
@@ -47,6 +52,19 @@ func _build() -> void:
 	top_vb.add_child(season_label)
 	var money_label := UIManager.make_label("المال: 50", 13, "good")
 	top_vb.add_child(money_label)
+	# الخبرة والمستوى — التقدم بطيء الوتيرة فيبدو دائمًا أمام اللاعب
+	level_label = UIManager.make_label("المستوى الكلي 1", 13, "accent")
+	top_vb.add_child(level_label)
+	xp_bar = _make_bar(Color("8a6aba"))
+	xp_bar.custom_minimum_size = Vector2(200, 10)
+	top_vb.add_child(xp_bar)
+	# الهدف النشط — بوصلة دائمة
+	quest_label = UIManager.make_label("", 12, "warn")
+	quest_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	top_vb.add_child(quest_label)
+	QuestSystem.quests_changed.connect(_refresh_quest_line)
+	ProgressionSystem.xp_gained.connect(func(_t, _a): _refresh_level_line())
+	ProgressionSystem.level_up.connect(func(_t, _l): _refresh_level_line())
 
 	# أسفل يمين: الطاقة والصحة
 	var bars_panel := UIManager.make_panel()
@@ -71,6 +89,11 @@ func _build() -> void:
 	root.add_child(tool_panel)
 	var tool_vb := VBoxContainer.new()
 	tool_panel.add_child(tool_vb)
+	tool_icon = TextureRect.new()
+	tool_icon.custom_minimum_size = Vector2(48, 48)
+	tool_icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	tool_icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	tool_vb.add_child(tool_icon)
 	tool_label = UIManager.make_label("أداة: لا شيء", 15)
 	tool_vb.add_child(tool_label)
 
@@ -81,11 +104,11 @@ func _build() -> void:
 	root.add_child(touch_root)
 	var joystick := TouchJoystick.new()
 	touch_root.add_child(joystick)
-	_touch_button(touch_root, "دفتر", Vector2(10, 60), func(): UIManager.toggle_journal())
-	_touch_button(touch_root, "تفاعل", Vector2(10, -70), func(): _player_call("try_interact"))
-	_touch_button(touch_root, "أداة", Vector2(105, -70), func(): _player_call("use_current_tool"))
-	_touch_button(touch_root, "تبديل", Vector2(200, -70), func(): InventorySystem.cycle_tool())
-	_touch_button(touch_root, "كُل", Vector2(295, -70), func(): _eat_food())
+	_touch_button(touch_root, "دفتر", Vector2(10, 70), func(): UIManager.toggle_journal())
+	_touch_button(touch_root, "تفاعل", Vector2(10, -90), func(): _player_call("try_interact"))
+	_touch_button(touch_root, "أداة", Vector2(115, -90), func(): _player_call("use_current_tool"))
+	_touch_button(touch_root, "تبديل", Vector2(220, -90), func(): InventorySystem.cycle_tool())
+	_touch_button(touch_root, "كُل", Vector2(325, -90), func(): _eat_food())
 
 	# ---------------------------------------------------------------- الصيد
 	fishing_panel = UIManager.make_panel()
@@ -148,9 +171,10 @@ func _build() -> void:
 	_apply_mode()
 
 func _touch_button(parent: Control, text: String, pos: Vector2, action: Callable) -> void:
-	var b := UIManager.make_button(text, 15)
+	var b := UIManager.make_button(text, 16)
 	b.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
 	b.position = pos
+	b.custom_minimum_size = Vector2(96, 56)
 	b.pressed.connect(action)
 	parent.add_child(b)
 
@@ -187,6 +211,8 @@ func _process(_delta: float) -> void:
 	_refresh_clock()
 	_refresh_fishing()
 	_refresh_bells()
+	if quest_label.text == "":
+		_refresh_quest_line()
 
 func _refresh_clock() -> void:
 	clock_label.text = "اليوم %d — %s" % [GameState.day, TimeSystem.clock_text()]
@@ -195,6 +221,23 @@ func _refresh_tool() -> void:
 	var t := InventorySystem.selected_tool_id()
 	var tool_name: String = DataDB.get_record("items", t).get("name_ar", "لا شيء") if t != "" else "لا شيء"
 	tool_label.text = "أداة: " + tool_name
+	tool_icon.texture = AssetDB.tex(t) if t != "" else null
+
+## الخبرة الكلية عبر الأشجار الخمس — شريط المستوى الكلي
+func _refresh_level_line() -> void:
+	level_label.text = "المستوى الكلي %d — خبرة %d" % [ProgressionSystem.total_level(), ProgressionSystem.total_xp()]
+	xp_bar.value = ProgressionSystem.overall_ratio() * 100.0
+
+## الهدف النشط الأول يبقى مرئيًا دائمًا فوق الشاشة
+func _refresh_quest_line() -> void:
+	var txt := ""
+	for quest_id in QuestSystem.active_quests:
+		var lines: PackedStringArray = QuestSystem.objectives_text(quest_id).split("\n")
+		if lines.size() > 0 and lines[0].strip_edges() != "":
+			var qname: String = DataDB.get_record("quests", quest_id).get("name_ar", quest_id)
+			txt = qname + ": " + lines[0].strip_edges()
+			break
+	quest_label.text = txt
 
 func _refresh_fishing() -> void:
 	var active := HuntSystem.active_fight

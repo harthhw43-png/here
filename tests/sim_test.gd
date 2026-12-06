@@ -22,6 +22,7 @@ func _ready() -> void:
 	_test_full_cipher_chain()
 	_test_regions()
 	_test_progression_balance()
+	_test_ui_touch()
 	_test_save_load()
 	print("=== النتيجة: %d فحص، %d فشل ===" % [checks, failures.size()])
 	for f in failures:
@@ -38,6 +39,25 @@ func check(cond: bool, name: String) -> void:
 		print("  ✔ ", name)
 
 ## ---------------------------------------------------------------- البيانات
+## ----------------------------------------------------------- الواجهة للمس (M6)
+func _test_ui_touch() -> void:
+	print("-- واجهة اللمس")
+	var b := UIManager.make_button("اختبار", 15)
+	check(b.custom_minimum_size.y >= 48.0, "أزرار بحد أدنى لمس 48 بكسل")
+	check(b.text_direction == Control.TEXT_DIRECTION_RTL, "أزرار RTL")
+	check(UIManager.has_method("haptic"), "اهتزاز لمسي متاح")
+	check(GameState.settings.has("haptics"), "إعداد الاهتزاز موجود")
+	UIManager.haptic(1)
+	check(true, "استدعاء الاهتزاز لا يكسر "
+		+ "التشغيل (حتى بلا جهاز)")
+	var l := UIManager.make_label("مرحبا", 14)
+	check(l.text_direction == Control.TEXT_DIRECTION_RTL, "تسميات RTL")
+	var before: int = UIManager.notification_queue.size()
+	UIManager.push_notification("فحص", "جسم الإشعار", "info")
+	check(UIManager.notification_queue.size() == before + 1, "طابور الإشعارات يعمل")
+	UIManager.notification_queue.clear()
+	check(ProgressionSystem.total_level() >= 0 and ProgressionSystem.total_xp() >= 0, "أرقام كلية للخبرة صالحة")
+
 func _test_data_loaded() -> void:
 	print("-- البيانات")
 	check(DataDB.count("items") >= 20, "جدول العناصر محمّل (%d)" % DataDB.count("items"))

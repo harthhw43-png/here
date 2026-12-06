@@ -47,6 +47,7 @@ var settings: Dictionary = {
 	"music_volume": 0.8,
 	"sfx_volume": 0.9,
 	"font_scale": 1.0,
+	"haptics": true,  # اهتزاز لمسي عند الأفعال المهمة — أندرويد
 	"touch_hints": true,
 	"anomaly_eye": false,  # "عين الشذوذ": إبراز الشذوذات — تُفتح لاحقاً
 }
@@ -161,5 +162,8 @@ func from_save(data: Dictionary) -> void:
 	hp_max = data.get("hp_max", hp_max)
 	story_flags = data.get("story_flags", {})
 	stats = data.get("stats", stats)
-	settings = data.get("settings", settings)
+	var loaded_settings: Dictionary = data.get("settings", {})
+	for key in settings:
+		if loaded_settings.has(key):
+			settings[key] = loaded_settings[key]
 	state_changed.emit("all")
