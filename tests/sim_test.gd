@@ -27,6 +27,7 @@ func _ready() -> void:
 	_test_m9_heart()
 	_test_m10_finale()
 	_test_m11_art()
+	await _test_m12_touch_layout()
 	_test_save_load()
 	print("=== النتيجة: %d فحص، %d فشل ===" % [checks, failures.size()])
 	for f in failures:
@@ -204,6 +205,49 @@ func _test_m11_art() -> void:
 	check(npc_script.SPRITE_OF_NPC.get("witness_heart", "") == "witness", "الشاهد له رسمته الخاصة")
 	var w: Dictionary = DataDB.get_record("npcs", "witness_heart")
 	check(String(w.get("color", "")).length() == 6, "لون الشاهد مضبوط للرسمة الجديدة")
+
+## ------------------------------------------------------- أزرار اللمس (M12)
+func _touch_evt(pos: Vector2, pressed: bool) -> InputEventScreenTouch:
+	var ev := InputEventScreenTouch.new()
+	ev.index = 0
+	ev.position = pos
+	ev.pressed = pressed
+	return ev
+
+func _test_m12_touch_layout() -> void:
+	print("-- أزرار اللمس على الشاشة")
+	var hud := preload("res://src/ui/hud.gd").new()
+	add_child(hud)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	var vp := get_viewport().get_visible_rect().size
+	var vr := Rect2(Vector2.ZERO, vp)
+	var root := hud.get_node("HUDRoot")
+	print("  [dbg] viewport: ", get_viewport().get_visible_rect().size, " | HUDRoot: ", root.size, " | children: ", root.get_children().map(func(c): return c.name))
+	var wanted := ["تفاعل", "أداة", "تبديل", "كُل", "دفتر"]
+	var seen := {}
+	for b in root.find_children("*", "Button", true, false):
+		if b.text in wanted:
+			seen[b.text] = true
+			var gr: Rect2 = b.get_global_rect()
+			check(vr.encloses(gr), "زر %s داخل الشاشة (%s)" % [b.text, gr])
+	check(seen.size() == 5, "أزرار اللمس الخمسة كلها موجودة (%d)" % seen.size())
+	var TJ := preload("res://src/ui/touch_joystick.gd")
+	var joy := root.get_node_or_null("TouchRoot/TouchJoystick")
+	check(joy != null, "عصا اللمس موجودة تحت TouchRoot")
+	if joy != null:
+		var jr: Rect2 = joy.get_global_rect()
+		check(vr.encloses(jr), "العصا داخل الشاشة (%s)" % jr)
+		joy._gui_input(_touch_evt(Vector2(110, 70), true))
+		check(TJ.vector.x > 0.5, "لمسة يمين العصا تُنتج اتجاهاً يميناً")
+		joy._gui_input(_touch_evt(Vector2(110, 70), false))
+		check(TJ.vector == Vector2.ZERO, "رفع الإصبع يُصفّر الاتجاه")
+	var clock := root.get_node_or_null("ClockPanel")
+	check(clock != null and vr.intersects(clock.get_global_rect()), "لوحة الساعة داخل الشاشة")
+	var bars := root.get_node_or_null("BarsPanel")
+	check(bars != null and vr.intersects(bars.get_global_rect()), "لوحة الطاقة والصحة داخل الشاشة")
+	hud.queue_free()
+	TJ.vector = Vector2.ZERO
 
 ## ----------------------------------------------------------- الصوتيات (M7)
 func _test_audio() -> void:

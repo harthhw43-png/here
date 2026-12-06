@@ -35,13 +35,17 @@ func _build() -> void:
 	var root := Control.new()
 	root.name = "HUDRoot"
 	root.set_anchors_preset(Control.PRESET_FULL_RECT)
+	root.layout_direction = Control.LAYOUT_DIRECTION_LTR
 	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(root)
 
 	# أعلى يمين: الساعة والموسم
 	var top_panel := UIManager.make_panel()
+	top_panel.name = "ClockPanel"
 	top_panel.set_anchors_preset(Control.PRESET_TOP_RIGHT)
-	top_panel.position = Vector2(-250, 10)
+	top_panel.offset_left = -248
+	top_panel.offset_right = -10
+	top_panel.offset_top = 10
 	top_panel.custom_minimum_size = Vector2(238, 0)
 	root.add_child(top_panel)
 	var top_vb := VBoxContainer.new()
@@ -68,8 +72,12 @@ func _build() -> void:
 
 	# أسفل يمين: الطاقة والصحة
 	var bars_panel := UIManager.make_panel()
+	bars_panel.name = "BarsPanel"
 	bars_panel.set_anchors_preset(Control.PRESET_BOTTOM_RIGHT)
-	bars_panel.position = Vector2(-250, -120)
+	bars_panel.offset_left = -248
+	bars_panel.offset_right = -10
+	bars_panel.offset_top = -116
+	bars_panel.offset_bottom = -10
 	bars_panel.custom_minimum_size = Vector2(238, 96)
 	root.add_child(bars_panel)
 	var bars_vb := VBoxContainer.new()
@@ -99,16 +107,18 @@ func _build() -> void:
 
 	# ---------------------------------------------------------------- اللمس
 	touch_root = Control.new()
+	touch_root.name = "TouchRoot"
 	touch_root.set_anchors_preset(Control.PRESET_FULL_RECT)
 	touch_root.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	root.add_child(touch_root)
 	var joystick := TouchJoystick.new()
+	joystick.name = "TouchJoystick"
 	touch_root.add_child(joystick)
-	_touch_button(touch_root, "دفتر", Vector2(10, 70), func(): UIManager.toggle_journal())
-	_touch_button(touch_root, "تفاعل", Vector2(10, -90), func(): _player_call("try_interact"))
-	_touch_button(touch_root, "أداة", Vector2(115, -90), func(): _player_call("use_current_tool"))
-	_touch_button(touch_root, "تبديل", Vector2(220, -90), func(): InventorySystem.cycle_tool())
-	_touch_button(touch_root, "كُل", Vector2(325, -90), func(): _eat_food())
+	_touch_button(touch_root, "دفتر", Control.PRESET_TOP_LEFT, Vector2(10, 130), func(): UIManager.toggle_journal())
+	_touch_button(touch_root, "تفاعل", Control.PRESET_BOTTOM_RIGHT, Vector2(20, 24), func(): _player_call("try_interact"))
+	_touch_button(touch_root, "أداة", Control.PRESET_BOTTOM_RIGHT, Vector2(20, 96), func(): _player_call("use_current_tool"))
+	_touch_button(touch_root, "تبديل", Control.PRESET_BOTTOM_RIGHT, Vector2(132, 24), func(): InventorySystem.cycle_tool())
+	_touch_button(touch_root, "كُل", Control.PRESET_BOTTOM_RIGHT, Vector2(132, 96), func(): _eat_food())
 
 	# ---------------------------------------------------------------- الصيد
 	fishing_panel = UIManager.make_panel()
@@ -132,8 +142,11 @@ func _build() -> void:
 	# ---------------------------------------------------------------- الأجراس
 	bells_panel = UIManager.make_panel()
 	bells_panel.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
+	bells_panel.offset_left = -170
+	bells_panel.offset_right = 170
+	bells_panel.offset_top = -240
+	bells_panel.offset_bottom = -130
 	bells_panel.custom_minimum_size = Vector2(340, 110)
-	bells_panel.position = Vector2(-170, -240)
 	bells_panel.visible = false
 	root.add_child(bells_panel)
 	var bells_vb := VBoxContainer.new()
@@ -153,14 +166,20 @@ func _build() -> void:
 
 	# ---------------------------------------------------------------- العمق
 	depth_nav = VBoxContainer.new()
-	depth_nav.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
-	depth_nav.position = Vector2(10, -80)
+	depth_nav.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
+	depth_nav.offset_left = -100
+	depth_nav.offset_right = 100
+	depth_nav.offset_top = -90
+	depth_nav.offset_bottom = -10
 	root.add_child(depth_nav)
 
 	# منزلق الزمن (اختبار الإيقاع سريعاً) — يُخفى في الإطلاق
 	var time_panel := UIManager.make_panel()
-	time_panel.set_anchors_preset(Control.PRESET_CENTER_BOTTOM)
-	time_panel.position = Vector2(-60, -46)
+	time_panel.set_anchors_preset(Control.PRESET_CENTER_TOP)
+	time_panel.offset_left = -28
+	time_panel.offset_right = 28
+	time_panel.offset_top = 10
+	time_panel.offset_bottom = 58
 	root.add_child(time_panel)
 	var speed_btn := UIManager.make_button("⏩", 15)
 	speed_btn.pressed.connect(func():
@@ -170,11 +189,21 @@ func _build() -> void:
 
 	_apply_mode()
 
-func _touch_button(parent: Control, text: String, pos: Vector2, action: Callable) -> void:
+func _touch_button(parent: Control, text: String, preset: int, margin: Vector2, action: Callable) -> void:
 	var b := UIManager.make_button(text, 16)
-	b.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
-	b.position = pos
+	b.name = text
+	b.set_anchors_preset(preset)
 	b.custom_minimum_size = Vector2(96, 56)
+	if preset == Control.PRESET_TOP_LEFT:
+		b.offset_left = margin.x
+		b.offset_top = margin.y
+		b.offset_right = margin.x + 96.0
+		b.offset_bottom = margin.y + 56.0
+	else:
+		b.offset_right = -margin.x
+		b.offset_left = -margin.x - 96.0
+		b.offset_bottom = -margin.y
+		b.offset_top = -margin.y - 56.0
 	b.pressed.connect(action)
 	parent.add_child(b)
 

@@ -11,6 +11,7 @@ var base: ColorRect
 const RADIUS := 70.0
 
 func _ready() -> void:
+	layout_direction = Control.LAYOUT_DIRECTION_LTR
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	base = ColorRect.new()
 	base.color = Color(1, 1, 1, 0.12)
@@ -23,9 +24,11 @@ func _ready() -> void:
 	knob.position = Vector2(-22, -22)
 	add_child(knob)
 	set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
-	position = Vector2(150, -150)
+	offset_left = 30
+	offset_top = -170
+	offset_right = 170
+	offset_bottom = -30
 	custom_minimum_size = Vector2(RADIUS * 2, RADIUS * 2)
-	size = custom_minimum_size
 
 func _gui_input(event: InputEvent) -> void:
 	if event is InputEventScreenTouch:
