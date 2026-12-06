@@ -1,7 +1,9 @@
 extends Node2D
 const AssetDB = preload("res://src/gfx/asset_db.gd")
-## مذبح القمم الباردة — مكان القرار النهائي.
-## عند اكتمال التسعة وتجهّز اللاعب: التفاعل هنا يدخل لحظة الاختيار (الفصل 5).
+var finale := false
+## مذبح القمم الباردة — مكان القرار الأول، ومذبح قلب الصمت — مكان القرار الأخير.
+## القمم: عند اكتمال التسعة وتجهّز اللاعب، التفاعل يفتح الفصل 5 (قلب الصمت).
+## القلب (finale): بعد الفصل السابع وعلم new_silence، التفاعل يعرض النهايات.
 
 func _ready() -> void:
 	var body := AssetDB.sprite("altar", 3.4)
@@ -24,16 +26,34 @@ func _ready() -> void:
 	glow.add_theme_font_size_override("font_size", 22)
 	glow.add_theme_color_override("font_color", Color("d8b24a"))
 	add_child(glow)
+	if finale:
+		glow.text = "✶"
+		glow.add_theme_color_override("font_color", Color("c46a8a"))
 
 func interact_with(_player: Node) -> void:
+	if finale:
+		_interact_finale()
+		return
 	if GameState.ending_id != "":
 		UIManager.push_notification("المذبح", "قرارك اتُّخذ. لا رجوع.", "mystery")
 		return
 	if not bool(GameState.flag("final_ready")):
 		UIManager.push_notification("المذبح القمري", "النقش ينتظر من فُكّ التسعة وصنع المنجل.", "mystery")
 		return
+	if GameState.chapter >= 5:
+		UIManager.push_notification("المذبح القمري", "مهمتك هنا انتهت. وراء القمم انفتح قلبٌ ينبض — القرار الأخير هناك، لا هنا.", "story")
+		return
 	UIManager.push_notification("المذبح القمري", "ضوء القمر يمر عبر المنجل... تعرف ما يجب فعله.", "story")
 	DialogueSystem.advance_chapter(5)
+
+func _interact_finale() -> void:
+	if GameState.ending_id != "":
+		UIManager.push_notification("مذبح القلب", "قرارك اتُّخذ. القلب هدأ.", "mystery")
+		return
+	if not bool(GameState.flag("new_silence")):
+		UIManager.push_notification("مذبح القلب", "القلب ينبض... لكن الحقيقة لم تكتمل بعد. الشاهد ينتظرك، والعمق يخفي لوحتها.", "mystery")
+		return
+	EndingsSystem.offer_finale()
 
 func apply_tool(_tool_id: String, _player: Node) -> void:
 	pass

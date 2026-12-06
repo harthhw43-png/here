@@ -25,6 +25,7 @@ func _ready() -> void:
 	_test_ui_touch()
 	_test_audio()
 	_test_m9_heart()
+	_test_m10_finale()
 	_test_save_load()
 	print("=== النتيجة: %d فحص، %d فشل ===" % [checks, failures.size()])
 	for f in failures:
@@ -125,6 +126,66 @@ func _test_m9_heart() -> void:
 	check("heart_hammer" in DepthsManager.weapons_owned, "مطرقة القلب مُنِحت كمكافأة")
 	check(GameState.chapter == 7, "الفصل السابع: الصمت الجديد")
 	check(bool(GameState.flag("new_silence")), "علم نهاية اللعبة الجديدة مسجل")
+
+## ------------------------------------------------------- لحظة القرار الأخير (M10)
+func _test_m10_finale() -> void:
+	print("-- لحظة القرار الأخير")
+	# تصفية حالة نظيفة
+	RegionSystem.current_region = "homestead"
+	GameState.chapter = 0
+	GameState.story_flags.clear()
+	GameState.ending_id = ""
+
+	check(DataDB.count("endings") == 4, "أربع نهايات محمّلة (%d)" % DataDB.count("endings"))
+	check(DataDB.get_record("endings", "ending_eighth").get("req_flag", "") == "witness_decision_made", "نهاية التصريح الثامن مُبوَّبة بقرار الشاهد")
+
+	var offered: Array = []
+	var cb := func(endings: Array) -> void:
+		offered.clear()
+		offered.append_array(endings)
+	EventBus.ending_choice_offered.connect(cb)
+
+	# لا عرض تلقائي للنهايات عند الفصل الخامس بعد الآن
+	DialogueSystem.advance_chapter(5)
+	check(offered.is_empty(), "لا نهايات تُعرض عند الفصل الخامس")
+
+	# مذبح القلب يرفض قبل علم الصمت الجديد
+	var fa := preload("res://src/actors/altar.gd").new()
+	fa.finale = true
+	add_child(fa)
+	fa.interact_with(null)
+	check(offered.is_empty(), "مذبح القلب يرفض قبل الصمت الجديد")
+
+	# مع الصمت الجديد: ثلاث نهايات (التصريح الثامن مُغلق بلا قرار الشاهد)
+	GameState.set_flag("new_silence")
+	fa.interact_with(null)
+	check(offered.size() == 3, "ثلاث نهايات تُعرض بلا قرار الشاهد (%d)" % offered.size())
+
+	# قرار الشاهد في الفصل السادس يفتح النهاية الرابعة
+	GameState.set_flag("witness_decision_made")
+	fa.interact_with(null)
+	var ids: Array = []
+	for e in offered:
+		ids.append(e.get("_id", ""))
+	check(offered.size() == 4, "أربع نهايات مع قرار الشاهد (%d)" % offered.size())
+	check("ending_eighth" in ids, "نهاية التصريح الثامن مفتوحة بعد قرار الشاهد")
+
+	# اختيار النهاية الجديدة يُسجَّل ويُنهي اللعبة
+	EndingsSystem.choose_ending("ending_eighth")
+	check(GameState.ending_id == "ending_eighth", "نهاية التصريح الثامن سُجّلت")
+	check(bool(GameState.flag("game_finished")), "انتهاء اللعبة سُجّل مع النهاية الجديدة")
+	check(EndingsSystem.current_ending().get("name_ar", "") == "التصريح الثامن", "قراءة النهاية الحالية تعمل")
+
+	# المذبح القمري يوجّه إلى القلب بعد الفصل الخامس بدل تكرار الفتح
+	var oa := preload("res://src/actors/altar.gd").new()
+	add_child(oa)
+	GameState.set_flag("final_ready")
+	oa.interact_with(null)
+	check(GameState.chapter == 5, "المذبح القمري لا يعيد فتح فصل مُفتوح")
+	oa.queue_free()
+
+	EventBus.ending_choice_offered.disconnect(cb)
+	fa.queue_free()
 
 ## ----------------------------------------------------------- الصوتيات (M7)
 func _test_audio() -> void:

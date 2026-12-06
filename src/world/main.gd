@@ -260,6 +260,7 @@ func _build_heart_of_silence() -> void:
 	var content: Dictionary = DataDB.get_record("region_content", "heart_of_silence")
 	if content.has("altar"):
 		var altar := Altar.new()
+		altar.finale = true
 		altar.position = Vector2(content["altar"][0], content["altar"][1])
 		region.add_child(altar)
 
