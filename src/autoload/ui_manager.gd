@@ -149,4 +149,5 @@ func _show_next_notification() -> void:
 ## ---------------------------------------------------------------- الدفتر (Journal)
 func toggle_journal() -> void:
 	journal_open = not journal_open
+	AudioManager.play_sfx("journal")
 	set_mode("journal" if journal_open else ("depths" if GameState.mode == "depths" else "farm"))

@@ -153,6 +153,7 @@ func eat_food() -> void:
 		var food_energy := int(item.get("energy", 0))
 		if food_energy > 0 and InventorySystem.has_item(item_id, 1):
 			InventorySystem.remove_item(item_id, 1)
+			AudioManager.play_sfx("eat")
 			GameState.restore_energy(float(food_energy))
 			GameState.heal_player(float(food_energy) * 0.3)
 			EventBus.notification.emit("أكلت", item.get("name_ar", item_id) + " — طاقة +%d" % food_energy, "good")

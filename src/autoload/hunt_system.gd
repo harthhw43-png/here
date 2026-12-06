@@ -4,6 +4,7 @@ extends Node
 
 signal bite_started(fish_id: String)
 signal catch_resolved(fish_id: String, success: bool)
+signal bell_rung(bell_id: int)
 
 var current_zone: String = "river_village"
 var tension: float = 0.0           # شد الخيط 0..1
@@ -109,6 +110,7 @@ func start_night_hunt() -> void:
 func night_ring(bell_id: int) -> void:
 	if not night_active:
 		return
+	bell_rung.emit(bell_id)
 	night_input.append(bell_id)
 	if night_input.size() >= night_pattern.size():
 		var ok := true

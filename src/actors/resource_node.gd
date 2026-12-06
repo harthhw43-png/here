@@ -63,6 +63,7 @@ func interact_with(_player: Node) -> void:
 		UIManager.push_notification(display_name, "لا شيء اليوم. الموارد تعود مع شمس جديدة.", "info")
 		return
 	available_today -= 1
+	AudioManager.play_sfx("wood" if resource_type == "wood_pile" else "harvest")
 	InventorySystem.add_item(item_id, 1)
 	# حجر المشط: احتمال قطفة مزدوجة
 	if randf() < ProgressionSystem.effect_value("knife_double"):

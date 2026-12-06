@@ -114,6 +114,7 @@ func _render_buy() -> void:
 func _buy(item_id: String, price: int) -> void:
 	if GameState.money < price:
 		return
+	AudioManager.play_sfx("coin")
 	GameState.money -= price
 	InventorySystem.add_item(item_id, 1)
 	if daily_stock.has(item_id) and daily_stock[item_id] > 0:
@@ -141,6 +142,7 @@ func _render_sell() -> void:
 
 func _sell(item_id: String, price: int) -> void:
 	if InventorySystem.remove_item(item_id, 1):
+		AudioManager.play_sfx("coin")
 		GameState.money += price
 		_switch_tab(mode_tab)
 

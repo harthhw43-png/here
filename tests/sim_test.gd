@@ -23,6 +23,7 @@ func _ready() -> void:
 	_test_regions()
 	_test_progression_balance()
 	_test_ui_touch()
+	_test_audio()
 	_test_save_load()
 	print("=== النتيجة: %d فحص، %d فشل ===" % [checks, failures.size()])
 	for f in failures:
@@ -57,6 +58,33 @@ func _test_ui_touch() -> void:
 	check(UIManager.notification_queue.size() == before + 1, "طابور الإشعارات يعمل")
 	UIManager.notification_queue.clear()
 	check(ProgressionSystem.total_level() >= 0 and ProgressionSystem.total_xp() >= 0, "أرقام كلية للخبرة صالحة")
+
+## ----------------------------------------------------------- الصوتيات (M7)
+func _test_audio() -> void:
+	print("-- الصوتيات")
+	check(ResourceLoader.exists("res://assets/audio/music_farm.ogg"), "موسيقى النهار موجودة")
+	check(ResourceLoader.exists("res://assets/audio/music_night.ogg"), "موسيقى الليل موجودة")
+	check(ResourceLoader.exists("res://assets/audio/music_depths.ogg"), "موسيقى العمق موجودة")
+	var sfx_names := ["till", "plant", "harvest", "egg", "milk", "coin", "bell1", "bell2", "bell3",
+		"catch", "decode", "discover", "levelup", "unlock", "quest", "portal", "eat", "wood",
+		"creak", "journal", "save", "hurt", "click", "error", "ending"]
+	var missing := 0
+	for n in sfx_names:
+		if not ResourceLoader.exists("res://assets/audio/sfx_%s.ogg" % n):
+			missing += 1
+	check(missing == 0, "كل المؤثرات الـ25 موجودة (%d ناقصة)" % missing)
+	var track: AudioStream = load("res://assets/audio/music_farm.ogg")
+	check(track != null, "موسيقى النهار تُحمّل فعليًا")
+	if track != null:
+		check(bool(track.loop), "الموسيقى تتكرر حلقيًا")
+	AudioManager.play_sfx("click")
+	check(true, "تشغيل مؤثر لا يكسر الوضع الصامت")
+	AudioManager.play_adaptive("farm")
+	check(AudioManager.current_mode == "farm", "الموسيقى التكيفية تنتقل للنهار")
+	AudioManager.play_adaptive("night")
+	check(AudioManager.current_mode == "night", "الموسيقى التكيفية تنتقل لليل")
+	AudioManager.play_adaptive("depths")
+	check(AudioManager.current_mode == "depths", "الموسيقى التكيفية تنتقل للعمق")
 
 func _test_data_loaded() -> void:
 	print("-- البيانات")

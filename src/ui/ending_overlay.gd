@@ -11,6 +11,7 @@ func _ready() -> void:
 	_build()
 	EventBus.ending_choice_offered.connect(_on_offer)
 	EventBus.ending_chosen.connect(_on_chosen)
+	EventBus.ending_chosen.connect(func(_e): AudioManager.play_sfx("ending"))
 
 func _build() -> void:
 	panel = PanelContainer.new()

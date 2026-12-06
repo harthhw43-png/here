@@ -25,6 +25,28 @@ func _ready() -> void:
 		sfx_pool.append(s)
 	EventBus.ui_mode_requested.connect(_on_mode_requested)
 	EventBus.phase_changed.connect(_on_phase_changed)
+	_connect_gameplay_sfx()
+
+## السيمفونية: كل حدث لعب حقيقي له صوت — الحبكة والصوت وجهان لعملة واحدة
+func _connect_gameplay_sfx() -> void:
+	EventBus.soil_tilled.connect(func(_c): play_sfx("till"))
+	EventBus.crop_planted.connect(func(_c, _id): play_sfx("plant"))
+	EventBus.crop_harvested.connect(func(_c, _id, _y): play_sfx("harvest"))
+	EventBus.animal_product_collected.connect(func(_a, product_id):
+		play_sfx("egg" if product_id in ["egg", "egg_moon"] else "milk"))
+	EventBus.fish_caught.connect(func(_f, _r): play_sfx("catch"))
+	EventBus.player_damaged.connect(func(_a, _h): play_sfx("hurt"))
+	RegionSystem.region_changed.connect(func(_r): play_sfx("portal"))
+	EventBus.quest_completed.connect(func(_q, _r): play_sfx("quest"))
+	EventBus.moon_symbol_discovered.connect(func(_s, _src): play_sfx("discover"))
+	EventBus.moon_fragment_decoded.connect(func(_s, _l): play_sfx("decode"))
+	EventBus.depth_run_ended.connect(func(res, _s): play_sfx("ending" if res == "escaped" else "creak"))
+	EventBus.day_ended.connect(func(_d, _s): play_sfx("save"))
+	ProgressionSystem.level_up.connect(func(_t, _l): play_sfx("levelup"))
+	ProgressionSystem.node_unlocked.connect(func(_t, _n): play_sfx("unlock"))
+	HuntSystem.bell_rung.connect(func(n): play_sfx("bell%d" % clampi(n, 1, 3)))
+
+
 
 func _on_mode_requested(mode: String) -> void:
 	match mode:
@@ -72,16 +94,29 @@ func _load_track(track_name: String) -> AudioStream:
 	var path := "res://assets/audio/music_%s.ogg" % track_name
 	if not ResourceLoader.exists(path):
 		return null
-	return load(path)
+	var stream: AudioStream = load(path)
+	if stream != null and "loop" in stream:
+		stream.loop = true
+	return stream
+
+var _sfx_cache: Dictionary = {}
+var _last_played: Dictionary = {}   # sfx_name -> msec، مانع تكرار سريع
 
 func play_sfx(sfx_name: String, volume_db: float = 0.0) -> void:
 	var path := "res://assets/audio/sfx_%s.ogg" % sfx_name
-	if not ResourceLoader.exists(path):
+	if not _sfx_cache.has(path):
+		_sfx_cache[path] = ResourceLoader.exists(path)
+	if not _sfx_cache[path]:
 		return
+	var now := Time.get_ticks_msec()
+	if now - int(_last_played.get(sfx_name, -1000)) < 60:
+		return
+	_last_played[sfx_name] = now
 	for p in sfx_pool:
 		if not p.playing:
-			p.stream = load(path)
-			p.volume_db = volume_db * GameState.settings.get("sfx_volume", 0.9)
+			if p.stream == null or p.stream.resource_path != path:
+				p.stream = load(path)
+			p.volume_db = volume_db + linear_to_db(GameState.settings.get("sfx_volume", 0.9))
 			p.play()
 			return
 
