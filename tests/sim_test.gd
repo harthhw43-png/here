@@ -21,6 +21,7 @@ func _ready() -> void:
 	_test_story_flow()
 	_test_full_cipher_chain()
 	_test_regions()
+	_test_progression_balance()
 	_test_save_load()
 	print("=== النتيجة: %d فحص، %d فشل ===" % [checks, failures.size()])
 	for f in failures:
@@ -233,7 +234,9 @@ func _test_full_cipher_chain() -> void:
 	# تجهيز: فصل 3، خبرة وفرة في الشجرات
 	GameState.chapter = 3
 	for tree_id in ["farm", "herd", "hunt", "depths", "craft"]:
-		ProgressionSystem.add_xp(tree_id, 500.0)
+		ProgressionSystem.add_xp(tree_id, 1300.0)
+	# الحرفة تحتاج نقاطاً أكثر (سكين+حبل+راديو+منجل = 7 نقاط)
+	ProgressionSystem.add_xp("craft", 3300.0)
 	ProgressionSystem.unlock("farm", "farm_soil_till")
 	ProgressionSystem.unlock("farm", "farm_water_can")
 	ProgressionSystem.unlock("farm", "farm_fertilizer")
@@ -410,6 +413,95 @@ func _test_regions() -> void:
 	# إعادة الحالة لحالة الاختبارات التالية
 	RegionSystem.current_region = "homestead"
 	HuntSystem.set_zone("river_village")
+
+## ---------------------------------------------------------------- موازنة التقدم (M4)
+func _test_progression_balance() -> void:
+	print("-- موازنة التقدم")
+	# المنحنى المتدرّج: كل مستوى أغلى
+	check(ProgressionSystem.xp_needed(0) == 100.0, "المستوى الأول يطلب 100")
+	check(ProgressionSystem.xp_needed(1) > ProgressionSystem.xp_needed(0), "المنحنى صاعد")
+	check(ProgressionSystem.xp_needed(4) == 392.0, "المستوى الخامس يطلب 392")
+
+	# تصفية شجرة الأرض
+	ProgressionSystem.tree_levels["farm"] = 0
+	ProgressionSystem.tree_levels["farm_points"] = 0
+	ProgressionSystem.tree_xp["farm"] = 0.0
+	ProgressionSystem.unlocked_nodes["farm"] = []
+
+	# الخبرة البيئية: الحصاد يغذّي شجرة الأرض
+	var xp_before := ProgressionSystem.tree_xp_value("farm")
+	InventorySystem.add_item("seed_turnip", 2)
+	var c := Vector2i(30, 30)
+	FarmSystem.plots[c] = {"soil": FarmSystem.SOIL_DRY, "crop_id": "", "days_watered": 0, "moist_days": 0}
+	FarmSystem.till(c)
+	FarmSystem.plant(c, "turnip", "seed_turnip")
+	for i in range(int(DataDB.get_record("crops", "turnip").get("days_to_grow", 4))):
+		FarmSystem.plots[c]["watered"] = true
+		FarmSystem.end_of_day()
+	check(FarmSystem.is_ready(c), "المحصول نضج للاختبار")
+	FarmSystem.harvest(c)
+	check(ProgressionSystem.tree_xp_value("farm") >= xp_before + 6.0, "الحصاد يمنح خبرة بيئية")
+
+	# نظام التأثيرات: بلا عقد لا تأثير، وبعدها يعمل
+	check(not ProgressionSystem.has_effect("yield_plus"), "لا تأثير غلة قبل العقدة")
+	ProgressionSystem.force_unlock("farm", "farm_yield_hand")
+	check(ProgressionSystem.has_effect("yield_plus"), "التأثير يُقرأ من العقدة المفتوحة")
+	check(ProgressionSystem.effect_value("yield_plus") == 1.0, "قيمة التأثير صحيحة")
+
+	# الغلة الإضافية: حصاد جديد يعطي +1
+	var c2 := Vector2i(31, 30)
+	FarmSystem.plots[c2] = {"soil": FarmSystem.SOIL_DRY, "crop_id": "", "days_watered": 0, "moist_days": 0}
+	FarmSystem.till(c2)
+	FarmSystem.plant(c2, "turnip", "seed_turnip")
+	for i in range(int(DataDB.get_record("crops", "turnip").get("days_to_grow", 4))):
+		FarmSystem.plots[c2]["watered"] = true
+		FarmSystem.end_of_day()
+	var result: Dictionary = FarmSystem.harvest(c2)
+	var crop_yield: int = int(DataDB.get_record("crops", "turnip").get("yield", 1))
+	check(int(result["amount"]) == crop_yield + 1, "عقدة الغلة تضيف محصولاً")
+
+	# الاحتفاظ بالرطوبة: الطين الكئيب يمنع الجفاف
+	ProgressionSystem.force_unlock("farm", "farm_moist_loam")
+	var c3 := Vector2i(32, 30)
+	FarmSystem.plots[c3] = {"soil": FarmSystem.SOIL_DRY, "crop_id": "", "days_watered": 0, "moist_days": 0}
+	FarmSystem.till(c3)
+	FarmSystem.plant(c3, "turnip", "seed_turnip")
+	FarmSystem.plots[c3]["watered"] = true
+	FarmSystem.end_of_day()
+	var moist_after_water: int = int(FarmSystem.plots[c3]["moist_days"])
+	FarmSystem.plots[c3]["watered"] = false
+	FarmSystem.end_of_day()
+	check(int(FarmSystem.plots[c3]["moist_days"]) == moist_after_water, "الرطوبة تحتفظ بيومها بلا سقي")
+
+	# القطيع: الأيدٍ اللينة تُبطئ الكآبة
+	ProgressionSystem.force_unlock("herd", "herd_soft_hands")
+	var animal_id := AnimalSystem.spawn_animal("chicken", {})
+	AnimalSystem.animals[animal_id]["mood"] = 50
+	AnimalSystem.animals[animal_id]["fed_today"] = false
+	AnimalSystem.end_of_day()
+	check(int(AnimalSystem.animals[animal_id]["mood"]) == 40, "الكآبة 10 بدل 15 مع العقدة")
+
+	# الصيد: القبضة الواسعة توسّع النطاق
+	check(not ProgressionSystem.has_effect("tension_wide"), "لا توسيع قبل العقدة")
+	ProgressionSystem.force_unlock("hunt", "hunt_wide_grip")
+	var safe: Array = HuntSystem.tension_safe()
+	check(safe[0] < 0.25 and safe[1] > 0.75, "نطاق الشد الآمن توسّع")
+
+	# بوابات الشجرة: رسالة تتفتح عند المستوى المحدد
+	var gate_fired := [false]
+	EventBus.tree_gate_opened.connect(func(t): if t == "farm": gate_fired[0] = true)
+	ProgressionSystem.add_xp("farm", ProgressionSystem.xp_needed(0) + ProgressionSystem.xp_needed(1) + 10.0)
+	check(ProgressionSystem.tree_level("farm") == 2, "الشجرة وصلت المستوى 2")
+	check(gate_fired[0], "بوابة الشجرة تُعلن التفتح")
+
+	# نقاط المستويات المتأخرة أغلى: economy points
+	check(ProgressionSystem.points("farm") >= 2, "المستويات منحت نقاط فتح")
+
+	# العمق: ذاكرة العضلات والفانوس
+	ProgressionSystem.force_unlock("depths", "depths_muscle_memory")
+	ProgressionSystem.force_unlock("depths", "depths_lantern")
+	check(ProgressionSystem.effect_value("start_floor") == 1.0, "بداية الطابق المتقدّمة مسجلة")
+	check(ProgressionSystem.effect_value("depths_hp") == 20.0, "صحة الفانوس مسجلة")
 
 func QustSystem_noop() -> void:
 	pass

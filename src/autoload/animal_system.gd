@@ -84,9 +84,14 @@ func collect_product(animal_id: String) -> String:
 		EventBus.egg_laid.emit(animal_id, {"moon_symbol": a.get("moon_symbol", "")})
 	else:
 		InventorySystem.add_item(product_id, 1)
+		# الأيدٍ الماهرة: احتمال منتج إضافي
+		if randf() < ProgressionSystem.effect_value("product_plus"):
+			InventorySystem.add_item(product_id, 1)
 		EventBus.animal_product_collected.emit(animal_id, product_id)
 	if a["species"] == "cow":
 		GameState.stats["milk_collected"] += 1
+	# خبرة بيئية: كل منتج يغذّي شجرة القطيع قليلاً
+	ProgressionSystem.add_xp("herd", 4.0)
 	a["product_ready"] = false
 	a["product_id"] = ""
 	a["feed_streak"] = 0
@@ -149,9 +154,10 @@ func end_of_day() -> void:
 		var a: Dictionary = animals[id]
 		var species_data: Dictionary = DataDB.get_record("animals", a["species"])
 		a["age_days"] = int(a.get("age_days", 0)) + 1
-		# الجوع يقلل المزاج
+		# الجوع يقلل المزاج — الأيدٍ اللينة تُبطئ النزول
 		if not a.get("fed_today", false):
-			a["mood"] = clampi(int(a.get("mood", 50)) - 15, 0, 100)
+			var decay := 15 - int(ProgressionSystem.effect_value("mood_slow"))
+			a["mood"] = clampi(int(a.get("mood", 50)) - decay, 0, 100)
 		a["fed_today"] = false
 		# "الشهود": الحيوانات تلاحظ الشذوذ. في فصل 2 تتزايد نظراتها.
 		if GameState.chapter >= 2:

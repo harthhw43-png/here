@@ -99,6 +99,7 @@ func harvest(cell: Vector2i) -> Dictionary:
 	var yield_amount: int = int(crop.get("yield", 1))
 	if p.get("fertilizer", "") != "":
 		yield_amount += 1
+	yield_amount += int(ProgressionSystem.effect_value("yield_plus"))
 	var result := {
 		"item_id": crop.get("harvest_item", crop_id),
 		"amount": yield_amount,
@@ -109,7 +110,12 @@ func harvest(cell: Vector2i) -> Dictionary:
 	InventorySystem.add_item(result["item_id"], yield_amount)
 	if result["seed_return"] != "":
 		InventorySystem.add_item(result["seed_return"], 1)
+	# حجر المشط: احتمال بذرة إضافية من الحصاد
+	if result["seed_return"] != "" and randf() < ProgressionSystem.effect_value("seed_save_chance"):
+		InventorySystem.add_item(result["seed_return"], 1)
 	GameState.stats["crops_harvested"] += yield_amount
+	# خبرة بيئية: كل حصاد يغذّي شجرة الأرض قليلاً — الوتيرة البطيئة من العمل اليومي
+	ProgressionSystem.add_xp("farm", 6.0)
 	p["crop_id"] = ""
 	p["growth"] = 0.0
 	p["days_watered"] = 0
@@ -134,7 +140,9 @@ func end_of_day() -> void:
 				if ratio >= 1.0:
 					EventBus.crop_grown.emit(cell, p["crop_id"])
 			else:
-				p["moist_days"] = int(p.get("moist_days", 0)) - 1
+				# الطين الكئيب: التربة تحتفظ برطوبتها يوماً إضافياً
+				if not ProgressionSystem.has_effect("water_retain"):
+					p["moist_days"] = int(p.get("moist_days", 0)) - 1
 				var crop2: Dictionary = DataDB.get_record("crops", p["crop_id"])
 				# الذبول: عذاب متدرج — نزع الرطوبة 3 أيام يقتل المحصول
 				if int(p.get("moist_days", 0)) <= -3:

@@ -33,10 +33,11 @@ func start_run() -> bool:
 		EventBus.notification.emit("مغلق", "البئر لا يستجيب. تحتاج حبلاً أطول.", "warn")
 		return false
 	in_run = true
-	floor_index = 1
+	# ذاكرة العضلات: البداية من طابق أبعد
+	floor_index = 1 + int(ProgressionSystem.effect_value("start_floor"))
 	run_seed = int(Time.get_unix_time_from_system())
 	run_rng.seed = run_seed
-	hp_max = 100.0 + float(ProgressionSystem.tree_level("depths")) * 8.0
+	hp_max = 100.0 + float(ProgressionSystem.tree_level("depths")) * 8.0 + ProgressionSystem.effect_value("depths_hp")
 	hp = hp_max
 	boons = []
 	collected_loot = {}
@@ -242,6 +243,7 @@ func take_boon(boon_id: String) -> void:
 	ProgressionSystem.add_xp("depths", 8.0)
 
 func offer_boons(count: int = 3) -> Array:
+	count += int(ProgressionSystem.effect_value("boon_extra"))
 	var pool := DataDB.ids("boons")
 	var out: Array = []
 	for i in range(min(count, pool.size())):

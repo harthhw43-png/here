@@ -14,7 +14,10 @@ var tree_levels: Dictionary = {}    # tree_id -> int
 var tree_xp: Dictionary = {}        # tree_id -> float
 var unlocked_nodes: Dictionary = {} # tree_id -> Array[String]
 
-const XP_PER_LEVEL := 100.0
+## منحنى خبرة متدرّج: كل مستوى أغلى من سابقه — وتيرة بطيئة مقصودة.
+## المستوى 0→1: 100، 1→2: 137، 2→3: 198، 3→4: 283، 4→5: 392...
+func xp_needed(level: int) -> float:
+	return 100.0 + 25.0 * level + 12.0 * level * level
 
 func tree_level(tree_id: String) -> int:
 	return int(tree_levels.get(tree_id, 0))
@@ -23,25 +26,52 @@ func tree_xp_value(tree_id: String) -> float:
 	return float(tree_xp.get(tree_id, 0.0))
 
 func xp_ratio(tree_id: String) -> float:
-	return clampf(tree_xp_value(tree_id) / XP_PER_LEVEL, 0.0, 1.0)
+	return clampf(tree_xp_value(tree_id) / xp_needed(tree_level(tree_id)), 0.0, 1.0)
 
 func add_xp(tree_id: String, amount: float) -> void:
 	tree_xp[tree_id] = tree_xp_value(tree_id) + amount
 	var leveled := false
-	while tree_xp_value(tree_id) >= XP_PER_LEVEL:
-		tree_xp[tree_id] -= XP_PER_LEVEL
+	while tree_xp_value(tree_id) >= xp_needed(tree_level(tree_id)):
+		tree_xp[tree_id] -= xp_needed(tree_level(tree_id))
 		tree_levels[tree_id] = tree_level(tree_id) + 1
 		# كل مستوى يمنح نقطة فتح واحدة
 		tree_levels[tree_id + "_points"] = points(tree_id) + 1
 		leveled = true
 		EventBus.level_up.emit(tree_id, tree_level(tree_id))
+		_check_tree_gate(tree_id)
 	if leveled:
 		EventBus.notification.emit("ارتقاء", "شجرة " + DataDB.get_record("trees", tree_id).get("name_ar", tree_id) + " وصلت المستوى " + str(tree_level(tree_id)), "good")
 		points_changed.emit(tree_id)
 	EventBus.xp_gained.emit(tree_id, int(amount))
 
+## بوابات الشجرة: عند مستويات محددة تتفتح فروع جديدة — إعلان للاعب
+func _check_tree_gate(tree_id: String) -> void:
+	var gates: Dictionary = DataDB.get_record("trees", tree_id).get("gates", {})
+	var lvl := str(tree_level(tree_id))
+	if gates.has(lvl):
+		EventBus.tree_gate_opened.emit(tree_id)
+		EventBus.notification.emit("تتفتح", gates[lvl], "story")
+
 func is_unlocked(tree_id: String, node_id: String) -> bool:
 	return node_id in unlocked_nodes.get(tree_id, [])
+
+## هل لأي عقدة مفتوحة هذا التأثير؟ (تأثيرات العُقد تُقرأ من البيانات)
+func has_effect(key: String) -> bool:
+	for tree_id in unlocked_nodes:
+		for node_id in unlocked_nodes[tree_id]:
+			var eff: Dictionary = DataDB.get_record("nodes", node_id).get("effects", {})
+			if eff.has(key):
+				return true
+	return false
+
+## مجموع قيمة تأثير عبر كل العُقد المفتوحة (التأثيرات تتراكم)
+func effect_value(key: String) -> float:
+	var total := 0.0
+	for tree_id in unlocked_nodes:
+		for node_id in unlocked_nodes[tree_id]:
+			var eff: Dictionary = DataDB.get_record("nodes", node_id).get("effects", {})
+			total += float(eff.get(key, 0.0))
+	return total
 
 func can_unlock(tree_id: String, node_id: String) -> Dictionary:
 	var node: Dictionary = DataDB.get_record("nodes", node_id)

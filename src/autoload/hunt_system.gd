@@ -15,6 +15,11 @@ var night_mode: bool = false       # صيد الليل بالأجراس — رم
 
 const TENSION_SAFE := [0.25, 0.75]
 
+## نطاق الشد الآمن الفعلي — القبضة الواسعة توسّعه
+func tension_safe() -> Array:
+	var w := float(ProgressionSystem.effect_value("tension_wide"))
+	return [TENSION_SAFE[0] - w, TENSION_SAFE[1] + w]
+
 func set_zone(zone_id: String) -> void:
 	current_zone = zone_id
 	EventBus.hunt_zone_changed.emit(zone_id)
@@ -51,9 +56,10 @@ func pull(strength: float) -> void:
 	if not active_fight:
 		return
 	tension = clampf(tension + strength, 0.0, 1.0)
-	if tension < TENSION_SAFE[0]:
+	var safe: Array = tension_safe()
+	if tension < safe[0]:
 		fight_hp -= 0.05
-	elif tension > TENSION_SAFE[1]:
+	elif tension > safe[1]:
 		fight_hp -= 0.02
 	else:
 		fight_hp -= 0.12
@@ -74,8 +80,13 @@ func resolve(success: bool) -> void:
 	if success:
 		var f: Dictionary = DataDB.get_record("fish", fish_id)
 		InventorySystem.add_item(f.get("item_id", "fish_generic"), 1)
+		# الطُّعم والعُقد: احتمال سمكة إضافية
+		if randf() < ProgressionSystem.effect_value("catch_plus"):
+			InventorySystem.add_item(f.get("item_id", "fish_generic"), 1)
 		GameState.stats["fish_caught"] += 1
 		EventBus.fish_caught.emit(fish_id, int(f.get("rarity", 1)))
+		# خبرة بيئية: كل صيدة ناجحة تغذّي شجرة الصيد
+		ProgressionSystem.add_xp("hunt", 7.0)
 	catch_resolved.emit(fish_id, success)
 
 ## صيد الليل بالأجراس — مطابقة نمط صوتي. كل مطابقة ناجحة تكشف جزءاً من رمز قمر.

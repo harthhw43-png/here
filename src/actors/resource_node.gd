@@ -53,6 +53,9 @@ func interact_with(_player: Node) -> void:
 		return
 	available_today -= 1
 	InventorySystem.add_item(item_id, 1)
+	# حجر المشط: احتمال قطفة مزدوجة
+	if randf() < ProgressionSystem.effect_value("knife_double"):
+		InventorySystem.add_item(item_id, 1)
 	UIManager.push_notification("جمعت", DataDB.get_record("items", item_id).get("name_ar", item_id), "good")
 	_refresh()
 
