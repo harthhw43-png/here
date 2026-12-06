@@ -29,6 +29,7 @@ func _ready() -> void:
 	_test_m11_art()
 	await _test_m12_touch_layout()
 	_test_m13_npc_art()
+	await _test_m14_title_tutorial()
 	_test_save_load()
 	print("=== النتيجة: %d فحص، %d فشل ===" % [checks, failures.size()])
 	for f in failures:
@@ -786,6 +787,58 @@ func _test_m13_npc_art() -> void:
 		check(wbody.texture.get("region") == AssetDBS.tex("witness").get("region"), "الشاهد يبقى برسمته مهما تقدّم الفصل")
 	nw.queue_free()
 	GameState.chapter = saved_ch
+
+## ------------------------------------------------------- شاشة العنوان ودرس اللمس (M14)
+func _test_m14_title_tutorial() -> void:
+	print("-- شاشة العنوان ودرس اللمس")
+	var haptics_was: bool = bool(GameState.settings.get("haptics", true))
+	GameState.settings["haptics"] = false
+	var saved_ch := GameState.chapter
+	var was_paused := get_tree().paused
+	var Title := preload("res://src/ui/title_screen.gd")
+	var Tutorial := preload("res://src/ui/touch_tutorial.gd")
+	var vp := get_viewport().get_visible_rect().size
+	var vr := Rect2(Vector2.ZERO, vp)
+
+	var title: CanvasLayer = Title.new()
+	add_child(title)
+	await get_tree().process_frame
+	check(get_tree().paused, "شاشة العنوان تجمّد العالم خلفها")
+	var troot: Control = title.get_node_or_null("TitleRoot")
+	check(troot != null, "جذر شاشة العنوان موجود")
+	check(vr.encloses(Rect2(troot.position, troot.size)) or troot.get_global_rect().abs() == Rect2(Vector2.ZERO, vp), "جذر شاشة العنوان يغطي الشاشة (%s)" % troot.get_global_rect())
+	var cbtn: Button = troot.get_node_or_null("ContinueButton")
+	var nbtn: Button = troot.get_node_or_null("NewGameButton")
+	check(cbtn != null and nbtn != null, "زرا متابعة/لعبة جديدة موجودان")
+	if cbtn != null:
+		check(cbtn.disabled == (not SaveSystem.has_any_save()), "متابعة مُعطَّلة تمامًا حين لا يوجد حفظ")
+	for b in [cbtn, nbtn]:
+		if b != null:
+			check(vr.encloses(b.get_global_rect()), "زر %s داخل الشاشة (%s)" % [b.text, b.get_global_rect()])
+	if nbtn != null:
+		nbtn.pressed.emit()
+		check(get_tree().paused == false, "لعبة جديدة تُنهي التجميد وتُغلق شاشة العنوان")
+	await get_tree().process_frame
+
+	GameState.story_flags.erase("tutorial_done")
+	var TJ := preload("res://src/ui/touch_joystick.gd")
+	TJ.vector = Vector2(0.9, 0.0)
+	var tut: CanvasLayer = Tutorial.new()
+	add_child(tut)
+	await get_tree().process_frame
+	await get_tree().process_frame
+	check(GameState.flag("tutorial_done"), "الدرس يُغلق ذاتيًا مع أول حركة بالعصا ويحفظ العلم")
+	check(not is_instance_valid(tut) or tut.is_queued_for_deletion(), "عقدة الدرس تُحرَّر بعد الإغلاق")
+	TJ.vector = Vector2.ZERO
+
+	var tut2: CanvasLayer = Tutorial.new()
+	add_child(tut2)
+	await get_tree().process_frame
+	check(not is_instance_valid(tut2) or tut2.is_queued_for_deletion(), "الدرس لا يعود بعد اكتماله")
+
+	GameState.settings["haptics"] = haptics_was
+	GameState.chapter = saved_ch
+	get_tree().paused = was_paused
 
 func _test_save_load() -> void:
 	print("-- الحفظ والتحميل")

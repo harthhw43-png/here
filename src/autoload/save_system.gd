@@ -66,6 +66,9 @@ func load_game(slot: int = 1) -> bool:
 func slot_exists(slot: int) -> bool:
 	return FileAccess.file_exists(save_slot_path(slot))
 
+func has_any_save() -> bool:
+	return slot_exists(1) or slot_exists(AUTO_SLOT)
+
 func delete_slot(slot: int) -> void:
 	if slot_exists(slot):
 		DirAccess.remove_absolute(save_slot_path(slot))

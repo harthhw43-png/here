@@ -313,6 +313,12 @@ func _build_ui() -> void:
 	add_child(Journal.new())
 	add_child(ShopBox.new())
 	add_child(preload("res://src/ui/ending_overlay.gd").new())
+	var title := preload("res://src/ui/title_screen.gd").new()
+	title.title_closed.connect(_on_title_closed)
+	add_child(title)
+
+func _on_title_closed() -> void:
+	add_child(preload("res://src/ui/touch_tutorial.gd").new())
 
 func _boot_intro() -> void:
 	TimeSystem.start_day()
