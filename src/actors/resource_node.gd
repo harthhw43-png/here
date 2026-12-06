@@ -22,6 +22,7 @@ const SPRITE_OF_TYPE := {
 	"wood_pile": "wood_pile",
 	"salt_flat": "salt_flat",
 	"mushroom_patch": "mushroom",
+	"heart_vein": "heart_crystal",
 }
 
 func _ready() -> void:

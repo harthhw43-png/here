@@ -244,13 +244,22 @@ func _build_heart_of_silence() -> void:
 	pulse.position = Vector2(0, 0)
 	pulse.size = Vector2(700, 960)
 	region.add_child(pulse)
-	# عروق القلب — خطوط تنبض
+	# عروق القلب — خطوط مولّدة تنبض بثلاثة إطارات
+	var vein_frames := AssetDB.frames("heart_vein", 3, 2.2)
 	for i in range(3):
-		var vein := ColorRect.new()
-		vein.color = Color("6a4a5a")
-		vein.position = Vector2(140 + i * 180, 180)
-		vein.size = Vector2(14, 560)
-		region.add_child(vein)
+		if vein_frames != null:
+			var vein := AnimatedSprite2D.new()
+			vein.sprite_frames = vein_frames
+			vein.scale = Vector2(2.6, 2.6)
+			vein.position = Vector2(140 + i * 180, 460)
+			vein.play("run")
+			region.add_child(vein)
+		else:
+			var vein_rect := ColorRect.new()
+			vein_rect.color = Color("6a4a5a")
+			vein_rect.position = Vector2(140 + i * 180, 180)
+			vein_rect.size = Vector2(14, 560)
+			region.add_child(vein_rect)
 	var fog := ColorRect.new()
 	fog.color = Color(0.35, 0.25, 0.4, 0.22)
 	fog.size = Vector2(700, 960)

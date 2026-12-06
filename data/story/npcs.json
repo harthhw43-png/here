@@ -81,8 +81,8 @@
 	},
 	"witness_heart": {
 			"name_ar": "الشاهد",
-			"color": "7a8a5a",
-			"color_late": "4a5a3a",
+			"color": "c8b8c0",
+			"color_late": "9a8898",
 			"desc_ar": "يقف في قلب الصمت كأنه زُرع هناك. وجهه مألوف من لوحات المزارعين الستة.",
 			"dialogue_entries": [
 					{

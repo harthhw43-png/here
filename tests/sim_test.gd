@@ -26,6 +26,7 @@ func _ready() -> void:
 	_test_audio()
 	_test_m9_heart()
 	_test_m10_finale()
+	_test_m11_art()
 	_test_save_load()
 	print("=== النتيجة: %d فحص، %d فشل ===" % [checks, failures.size()])
 	for f in failures:
@@ -186,6 +187,23 @@ func _test_m10_finale() -> void:
 
 	EventBus.ending_choice_offered.disconnect(cb)
 	fa.queue_free()
+
+## ------------------------------------------------------- رسوم قلب الصمت (M11)
+func _test_m11_art() -> void:
+	print("-- رسوم قلب الصمت")
+	check(ResourceLoader.exists("res://assets/gen/sprites.png"), "أطلس الرسوم موجود")
+	var AssetDBS := preload("res://src/gfx/asset_db.gd")
+	for n in ["heart_vein_0", "heart_vein_1", "heart_vein_2", "heart_crystal", "finale_altar", "witness"]:
+		check(AssetDBS.has(n), "سبرايت %s مولَّد ومسجَّل" % n)
+	check(AssetDBS.tex("heart_vein_0") != null, "قص الأطلس يعمل لعروق القلب")
+	var sf := AssetDBS.frames("heart_vein", 3, 2.2)
+	check(sf != null and sf.get_frame_count("run") == 3, "أنميشن النبض ثلاثي الإطارات")
+	var rn_script := preload("res://src/actors/resource_node.gd")
+	check(rn_script.SPRITE_OF_TYPE.get("heart_vein", "") == "heart_crystal", "عقد العروق مربوطة برسمة البلورة")
+	var npc_script := preload("res://src/actors/npc_actor.gd")
+	check(npc_script.SPRITE_OF_NPC.get("witness_heart", "") == "witness", "الشاهد له رسمته الخاصة")
+	var w: Dictionary = DataDB.get_record("npcs", "witness_heart")
+	check(String(w.get("color", "")).length() == 6, "لون الشاهد مضبوط للرسمة الجديدة")
 
 ## ----------------------------------------------------------- الصوتيات (M7)
 func _test_audio() -> void:

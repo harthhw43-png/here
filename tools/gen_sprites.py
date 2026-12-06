@@ -33,6 +33,10 @@ P = {
     "skin":   (240, 190, 150, 255),
     "blue":   (92, 130, 200, 255),
     "gray":   (192, 203, 220, 255),
+    "heart_dark": (58, 26, 40, 255),
+    "heart":      (154, 48, 74, 255),
+    "heart2":     (196, 106, 138, 255),
+    "heart_glow": (232, 150, 175, 255),
     "none":   (0, 0, 0, 0),
 }
 
@@ -506,6 +510,49 @@ for f in range(3):
 img, d = T("shadow")
 ellipse(d, 2, 5, 13, 10, (63, 38, 49, 90))
 save("shadow", img)
+
+# ---------------------------------------------------------------- قلب الصمت (M11)
+for f in range(3):
+    img, d = T("heart_vein_" + str(f))
+    # خط متموّج داكن ينبض: سماكة العرق تتغير مع الإطار
+    for y in range(16):
+        x = 8 + (2 if (y // 4) % 2 == 0 else -2)
+        c = "heart" if (y + f) % 3 == 0 else "heart_dark"
+        rect(d, x - 1 - f, y, x + 1 + f, y, c)
+    if f == 2:
+        px(d, 6, 3, "heart_glow")
+        px(d, 11, 12, "heart_glow")
+    save("heart_vein_" + str(f), img)
+
+img, d = T("heart_crystal")
+line(d, 8, 1, 3, 8, "heart_dark")
+line(d, 8, 1, 13, 8, "heart_dark")
+line(d, 3, 8, 8, 14, "heart_dark")
+line(d, 13, 8, 8, 14, "heart_dark")
+rect(d, 3, 8, 13, 8, "heart_dark")
+ellipse(d, 6, 6, 10, 10, "heart")
+px(d, 8, 8, "heart_glow")
+px(d, 6, 7, "heart2")
+save("heart_crystal", img)
+
+img, d = T("finale_altar")
+rect(d, 2, 11, 13, 14, "slate2")
+rect(d, 3, 10, 12, 11, "heart_dark")
+rect(d, 6, 8, 9, 10, "slate2")
+ellipse(d, 5, 2, 10, 7, "heart")
+rect(d, 7, 1, 8, 2, "heart2")
+px(d, 6, 4, "heart_glow")
+px(d, 9, 5, "heart_glow")
+save("finale_altar", img)
+
+img, d = T("witness")
+ellipse(d, 4, 1, 11, 7, "heart_dark")
+rect(d, 5, 4, 10, 8, "ink")
+rect(d, 3, 8, 12, 14, "heart_dark")
+line(d, 7, 9, 7, 13, "heart")
+px(d, 6, 5, "heart_glow")
+px(d, 9, 5, "heart_glow")
+save("witness", img)
 
 # ---------------------------------------------------------------- التجميع في أطلس
 atlas = Image.new("RGBA", (atlas_w, ((len(sprites) + COLS - 1) // COLS) * SIZE), P["none"])

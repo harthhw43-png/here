@@ -4,6 +4,10 @@ const AssetDB = preload("res://src/gfx/asset_db.gd")
 
 var npc_id: String = ""
 
+const SPRITE_OF_NPC := {
+	"witness_heart": "witness",
+}
+
 func setup(id: String) -> void:
 	npc_id = id
 
@@ -13,7 +17,7 @@ func _ready() -> void:
 	if sh != null:
 		sh.position = Vector2(0, 16)
 		add_child(sh)
-	var body := AssetDB.sprite("farmer_down_0", 2.2)
+	var body := AssetDB.sprite(SPRITE_OF_NPC.get(npc_id, "farmer_down_0"), 2.2)
 	if body != null:
 		body.modulate = Color(npc.get("color", "8a8a8a"))
 		body.name = "Body"

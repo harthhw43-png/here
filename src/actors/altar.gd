@@ -6,7 +6,7 @@ var finale := false
 ## القلب (finale): بعد الفصل السابع وعلم new_silence، التفاعل يعرض النهايات.
 
 func _ready() -> void:
-	var body := AssetDB.sprite("altar", 3.4)
+	var body := AssetDB.sprite("finale_altar" if finale else "altar", 3.4)
 	if body != null:
 		add_child(body)
 	else:
